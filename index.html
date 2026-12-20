@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#000000">
+<meta name="description" content="Gold Ledger | مدیریت معاملات و دارایی طلا">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Gold Ledger">
+<title>Gold Ledger 3.1 | ORYA</title>
+<style>
+:root{
+  --bg:#000;--panel:#0a0a0a;--panel2:#141006;
+  --acc:#d4af37;--acc-b:#f7e07a;--acc-p:#f5e6a8;--acc-d:#8f6f1a;
+  --line:#5a481d;--line-b:#8a7025;--muted:#c9b574;
+  color-scheme:dark;
+}
+[data-theme="red"]{--bg:#000;--panel:#0c0505;--panel2:#1a0808;--acc:#e53935;--acc-b:#ff6f60;--acc-p:#ffb3ab;--acc-d:#8a1f1c;--line:#4a1a18;--line-b:#7a2a26;--muted:#d98c85}
+[data-theme="ice"]{--bg:#000;--panel:#050a0f;--panel2:#0a141c;--acc:#4fc3f7;--acc-b:#8be1ff;--acc-p:#c4f0ff;--acc-d:#1a6a8a;--line:#12303f;--line-b:#1f4d63;--muted:#8ec4d8}
+[data-theme="green"]{--bg:#000;--panel:#050c07;--panel2:#0a140d;--acc:#00c853;--acc-b:#69f0ae;--acc-p:#b9f6ca;--acc-d:#007a33;--line:#0d3a1c;--line-b:#165c2d;--muted:#7fd39a}
+[data-theme="purple"]{--bg:#000;--panel:#0a0510;--panel2:#140a1c;--acc:#ab47bc;--acc-b:#ce93d8;--acc-p:#e1bee7;--acc-d:#6a2c7a;--line:#2e1538;--line-b:#4a2359;--muted:#b88cc4}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--acc-p);font-family:Tahoma,"Segoe UI",system-ui,sans-serif;line-height:1.7;overflow-x:hidden;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+body.locked{overflow:hidden;position:fixed;width:100%;left:0;right:0;top:0}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--acc-b);outline-offset:2px}
+
+.app{min-height:100vh;min-height:100dvh}
+.topbar{height:64px;position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:12px;padding:8px 16px;background:#000000f2;border-bottom:1px solid var(--line);backdrop-filter:blur(12px)}
+.brand{display:flex;align-items:center;gap:10px;direction:ltr}
+.logo{width:39px;height:39px;border-radius:12px;background:linear-gradient(145deg,var(--acc-b),var(--acc-d));color:#000;display:grid;place-items:center;font:bold 17px Georgia,serif;box-shadow:0 0 18px var(--acc)50}
+.brand strong{display:block;color:var(--acc-b);font-size:1.05rem;line-height:1.2}
+.brand small{display:block;color:var(--muted);font-size:.62rem;letter-spacing:1px}
+.top-spacer{flex:1}
+.icon-btn{border:1px solid var(--line);background:var(--panel);color:var(--acc-b);border-radius:10px;padding:7px 11px;transition:border-color .2s,background .2s;min-width:40px;min-height:40px;display:inline-flex;align-items:center;justify-content:center}
+.icon-btn:hover{border-color:var(--acc);background:var(--panel2)}
+.status{font-size:.72rem;color:var(--muted);white-space:nowrap}
+
+.layout{max-width:1200px;margin:auto;display:grid;grid-template-columns:250px minmax(0,1fr);gap:18px;padding:18px}
+
+/* ================= SIDEBAR ================= */
+.sidebar{
+  position:sticky;top:82px;align-self:start;
+  height:calc(100vh - 100px);max-height:calc(100dvh - 100px);
+  overflow-y:auto;overflow-x:hidden;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior:contain;
+  touch-action:pan-y;
+  background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px;
+  scrollbar-width:thin;scrollbar-color:var(--line) transparent;
+}
+.sidebar::-webkit-scrollbar{width:6px}
+.sidebar::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}
+.sidebar::-webkit-scrollbar-track{background:transparent}
+
+.sidebar-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 4px 10px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.sidebar-head .side-title{font-size:.8rem;color:var(--acc-b);font-weight:700;padding:0;letter-spacing:.5px}
+.close-side{width:32px;height:32px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--acc-b);display:grid;place-items:center;font-size:.95rem;line-height:1;padding:0;transition:all .2s;font-weight:700;min-width:32px}
+.close-side:hover{border-color:var(--acc);background:var(--panel2);box-shadow:0 0 12px var(--acc)40}
+
+.side-title{color:var(--muted);font-size:.72rem;padding:8px 10px 4px;font-weight:700;letter-spacing:.5px}
+.nav{display:grid;gap:5px}
+.nav button{width:100%;text-align:right;border:1px solid transparent;background:transparent;color:var(--acc-p);border-radius:10px;padding:10px 12px;display:flex;align-items:center;gap:12px;transition:background .2s,border-color .2s,color .2s;font-size:.92rem}
+.nav button .ic{width:26px;text-align:center;color:var(--acc-b);font-size:1.25rem;line-height:1;filter:drop-shadow(0 0 4px var(--acc)40)}
+.nav button.active,.nav button:hover{background:var(--panel2);border-color:var(--line-b);color:var(--acc-b)}
+.nav button.active .ic,.nav button:hover .ic{filter:drop-shadow(0 0 8px var(--acc)80)}
+.side-foot{border-top:1px solid var(--line);margin-top:12px;padding:12px 8px 4px;color:var(--muted);font-size:.72rem;text-align:center}
+
+.side-rates{background:var(--panel2);border:1px solid var(--line-b);border-radius:12px;padding:10px 12px;margin:10px 0 4px;font-size:.78rem}
+.side-rates .row{display:flex;justify-content:space-between;align-items:center;padding:4px 0}
+.side-rates .row span{color:var(--muted)}
+.side-rates .row b{color:var(--acc-b);font-size:.9rem;direction:ltr}
+.side-rates .row b.down{color:var(--acc-d)}
+.side-rates .tag{font-size:.65rem;color:var(--muted);text-align:center;margin-bottom:4px;letter-spacing:.5px}
+
+/* ================= MOBILE: DRAWER ================= */
+@media(max-width:800px){
+  .layout{display:block;padding:12px}
+  .sidebar{
+    position:fixed;z-index:40;top:64px;bottom:0;right:0;
+    width:min(290px,84vw);height:auto;max-height:none;border-radius:0 0 0 16px;
+    box-shadow:0 12px 34px #000c;
+    padding-top:14px;padding-bottom:calc(14px + env(safe-area-inset-bottom));
+    transform:translateX(100%);
+    transition:transform .35s cubic-bezier(.4,0,.2,1);
+    will-change:transform;
+  }
+  [dir="ltr"] .sidebar{border-radius:0 0 16px 0;right:auto;left:0;transform:translateX(-100%)}
+  .sidebar.open{transform:translateX(0)}
+  .mobile-only{display:inline-flex}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .topbar{padding:8px 12px}
+  .status{display:none}
+  .page-head h1{font-size:1.2rem}
+}
+@media(min-width:801px){
+  #menuBtn{display:none}
+  .close-side{display:none}
+}
+.backdrop{position:fixed;inset:0;background:#000a;backdrop-filter:blur(2px);z-index:35;opacity:0;pointer-events:none;transition:opacity .3s ease}
+.backdrop.show{opacity:1;pointer-events:auto}
+@media(min-width:801px){.backdrop{display:none}}
+
+.content{min-width:0}
+.page{display:none;animation:fade .18s ease}
+.page.active{display:block}
+@keyframes fade{from{opacity:.6;transform:translateY(3px)}to{opacity:1;transform:none}}
+
+/* ================= PAGE HEAD — عنوان سمت چپ در فارسی، سمت راست در انگلیسی ================= */
+.page-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  margin:3px 0 14px;
+  flex-direction:row-reverse; /* عنوان سمت چپ در RTL */
+}
+[dir="ltr"] .page-head{
+  flex-direction:row-reverse; /* عنوان سمت راست در LTR */
+}
+.page-head > div:first-child{text-align:right}
+[dir="ltr"] .page-head > div:first-child{text-align:right}
+
+.page-head h1{margin:0;color:var(--acc-b);font-size:1.35rem;letter-spacing:.5px}
+.page-head p{margin:2px 0 0;color:var(--muted);font-size:.8rem}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:15px;margin-bottom:13px;min-width:0}
+.card h2{font-size:1rem;color:var(--acc-b);margin:0 0 10px;letter-spacing:.3px}
+.hero{background:radial-gradient(circle at 90% 0,var(--panel2) 0,#000 78%);border-color:var(--acc-d)}
+.hero-label{color:var(--muted);font-size:.82rem}
+.hero-value{font-size:2.5rem;line-height:1.3;font-weight:800;color:var(--acc-b);direction:ltr;text-align:right;text-shadow:0 0 18px var(--acc)50}
+.hero-value small{font-size:.9rem;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:12px}
+.stat{background:#00000080;border:1px solid var(--line);border-radius:12px;padding:9px;min-width:0}
+.stat small{display:block;color:var(--muted);font-size:.72rem}
+.stat b{display:block;font-size:.95rem;direction:ltr;text-align:right;overflow-wrap:anywhere;color:var(--acc-b)}
+.stat.negative b{color:var(--acc-d)}
+.stat.live b{position:relative;padding-right:14px}
+.stat.live b::before{content:"";position:absolute;right:0;top:50%;width:7px;height:7px;border-radius:50%;background:var(--acc-b);transform:translateY(-50%);box-shadow:0 0 8px var(--acc-b);animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.field label{display:block;color:var(--muted);font-size:.78rem;margin:7px 0 3px}
+.field input,.field select,.field textarea,input,select,textarea{width:100%;border:1px solid var(--line);border-radius:10px;background:#000;color:var(--acc-p);padding:10px 11px;min-width:0;transition:border-color .2s}
+.field input:focus,.field select:focus,input:focus,select:focus,textarea:focus{border-color:var(--acc)}
+.field input,.field select{text-align:right}
+.field textarea{min-height:100px;direction:ltr;text-align:left}
+.btn{border:1px solid var(--acc);background:var(--acc);color:#000;border-radius:10px;padding:9px 14px;font-weight:800;transition:all .2s}
+.btn:hover{background:var(--acc-b);box-shadow:0 0 16px var(--acc)50}
+.btn.secondary{background:transparent;color:var(--acc-b);border-color:var(--acc-d)}
+.btn.secondary:hover{background:var(--panel2);border-color:var(--acc)}
+.btn.danger{border-color:var(--acc-d);color:var(--acc-b);background:transparent}
+.btn.danger:hover{background:var(--panel2);border-color:var(--acc-b)}
+.btn.small{padding:5px 9px;font-size:.78rem}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:9px}
+.seg button{flex:1;border:0;background:transparent;color:var(--muted);padding:10px;transition:all .2s;font-weight:700}
+.seg button[aria-pressed=true].buy{background:var(--acc);color:#000}
+.seg button[aria-pressed=true].sell{background:var(--acc-b);color:#000}
+.hint{font-size:.76rem;color:var(--muted);margin:7px 0 0}
+.message{font-size:.82rem;min-height:1.3em;margin-top:7px;color:var(--acc-b)}
+.notice{background:var(--panel2);border:1px solid var(--line-b);border-radius:11px;padding:10px;margin-top:10px;font-size:.86rem;color:var(--acc-p)}
+.table-wrap{overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:.82rem;min-width:480px}
+th,td{text-align:right;padding:9px 7px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--muted);font-weight:600}
+td{color:var(--acc-p)}
+.badge{display:inline-block;border-radius:7px;padding:2px 9px;font-size:.72rem;font-weight:700;border:1px solid}
+.badge.buy{background:var(--panel2);color:var(--acc-b);border-color:var(--acc)}
+.badge.sell{background:var(--panel);color:var(--acc-p);border-color:var(--acc-d)}
+.empty{color:var(--muted);padding:14px;text-align:center}
+.chart{width:100%;height:auto;display:block}
+.split-row{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:.86rem}
+.split-row:last-child{border:0}
+.split-row b{color:var(--acc-b)}
+.about-mark{font-size:1.7rem;color:var(--acc-b);font-weight:900;direction:ltr;text-align:center;letter-spacing:3px;text-shadow:0 0 20px var(--acc)60}
+.about-box{text-align:center;padding:24px 14px}
+.contact{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);direction:ltr;text-align:left}
+.contact:last-child{border:0}
+.contact a{color:var(--acc-b);text-decoration:none;overflow-wrap:anywhere;transition:color .2s}
+.contact a:hover{color:var(--acc-p)}
+.mobile-only{display:none}
+.hidden{display:none!important}
+.footer{text-align:center;color:var(--muted);font-size:.72rem;padding:14px;letter-spacing:1px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--acc);color:var(--acc-b);border-radius:12px;padding:9px 15px;z-index:60;box-shadow:0 12px 34px #000a;max-width:90%;text-align:center;font-size:.85rem}
+
+/* پیام نرم 10 ثانیه‌ای */
+.soft-msg{position:fixed;left:50%;bottom:80px;transform:translateX(-50%) translateY(20px);background:linear-gradient(135deg,var(--panel2),var(--panel));border:1px solid var(--acc);color:var(--acc-b);border-radius:14px;padding:14px 20px;z-index:70;box-shadow:0 12px 34px #000c,0 0 24px var(--acc)30;max-width:90%;width:min(420px,92vw);text-align:center;font-size:.9rem;opacity:0;pointer-events:none;transition:opacity .4s ease,transform .4s ease}
+.soft-msg.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.soft-msg::before{content:"✦";display:block;font-size:1.2rem;color:var(--acc);margin-bottom:4px}
+
+.lang-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.lang-btn{flex:1;min-width:80px;border:1px solid var(--line);background:var(--panel2);color:var(--acc-p);border-radius:10px;padding:10px 6px;transition:all .2s;font-weight:700;position:relative}
+.lang-btn[aria-pressed=true]{background:var(--acc);color:#000;border-color:var(--acc)}
+.lang-btn:hover{border-color:var(--acc)}
+.lang-btn.coming{opacity:.55;font-style:italic}
+.lang-btn.coming::after{content:"🔒";position:absolute;top:2px;left:4px;font-size:.6rem}
+
+.theme-row{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:8px}
+.theme-sw{border:2px solid var(--line);background:var(--panel);border-radius:12px;padding:8px 4px;display:grid;gap:6px;place-items:center;transition:all .2s;color:var(--acc-p);font-size:.7rem}
+.theme-sw .dot{width:22px;height:22px;border-radius:50%;border:2px solid #fff2}
+.theme-sw[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 12px var(--acc)60}
+.theme-sw:hover{border-color:var(--acc-b)}
+
+.karat-row{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:8px}
+.karat-btn{border:2px solid var(--line);background:var(--panel2);color:var(--acc-p);border-radius:10px;padding:10px 6px;font-weight:800;transition:all .2s;font-size:.9rem}
+.karat-btn[aria-pressed=true]{background:var(--acc);color:#000;border-color:var(--acc);box-shadow:0 0 12px var(--acc)60}
+.karat-btn:hover{border-color:var(--acc-b)}
+
+.rule{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin-bottom:7px;font-size:.88rem}
+.rule .idx{width:22px;height:22px;border-radius:50%;background:var(--acc);color:#000;display:grid;place-items:center;font-weight:800;font-size:.75rem;flex:0 0 auto}
+.rule .txt{flex:1;min-width:0;overflow-wrap:anywhere}
+.rule .del{border:1px solid var(--line);background:transparent;color:var(--acc-b);border-radius:8px;width:28px;height:28px;display:grid;place-items:center;flex:0 0 auto;padding:0;transition:all .2s}
+.rule .del:hover{border-color:var(--acc);background:var(--panel)}
+
+.motiv{background:linear-gradient(135deg,var(--panel2),var(--panel));border:1px solid var(--line-b);border-radius:14px;padding:12px 14px;margin-bottom:12px;display:flex;align-items:center;gap:10px;font-size:.9rem;color:var(--acc-b);position:relative;overflow:hidden}
+.motiv::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 100% 0,var(--acc)15,transparent 60%);pointer-events:none}
+.motiv .q{font-size:1.4rem;color:var(--acc);flex:0 0 auto}
+.motiv .t{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.6}
+
+.rates-card{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.rate-box{background:#00000080;border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center;position:relative;overflow:hidden}
+.rate-box .lbl{font-size:.72rem;color:var(--muted);letter-spacing:.5px}
+.rate-box .val{font-size:1.6rem;font-weight:900;direction:ltr;color:var(--acc-b);margin:4px 0;line-height:1.1}
+.rate-box .sub{font-size:.68rem;color:var(--muted);direction:ltr}
+.rate-box.buy{border-color:var(--acc)}
+.rate-box.sell{border-color:var(--acc-d)}
+.rate-box .arrow{position:absolute;top:6px;left:8px;font-size:.75rem;color:var(--acc);opacity:.7}
+.rate-box .arrow.down{color:var(--acc-d)}
+.rate-box.buy .val{color:var(--acc-b)}
+.rate-box.sell .val{color:var(--acc-p)}
+
+@media(max-width:420px){
+  .grid2,.grid3{grid-template-columns:1fr 1fr}
+  .hero-value{font-size:2.1rem}
+  .card{padding:12px}
+  .brand small{font-size:.56rem}
+  .theme-row{grid-template-columns:repeat(3,1fr)}
+  .karat-row{grid-template-columns:repeat(3,1fr)}
+  .rate-box .val{font-size:1.3rem}
+}
+</style>
+</head>
+<body data-theme="gold">
+<div class="app">
+<header class="topbar">
+<button class="icon-btn mobile-only" id="menuBtn" aria-label="Menu">☰</button>
+<div class="brand"><div class="logo">AO</div><div><strong data-i18n="app.title">Gold Ledger</strong><small data-i18n="app.tagline">TRACK · TRADE · GROW</small></div></div>
+<div class="top-spacer"></div><span class="status" id="connection" data-i18n="status.ready">آماده</span>
+</header>
+
+<div class="layout" id="layout">
+<aside class="sidebar" id="sidebar" aria-label="Navigation">
+<div class="sidebar-head">
+<div class="side-title" data-i18n="side.manage">مدیریت طلا</div>
+<button class="close-side" id="closeSide" aria-label="Close">✕</button>
+</div>
+<div class="side-rates" id="sideRates">
+<div class="tag" data-i18n="rates.tag">نرخ خرید / فروش</div>
+<div class="row"><span data-i18n="rates.buy">خرید</span><b id="sideBuy">-</b></div>
+<div class="row"><span data-i18n="rates.sell">فروش</span><b id="sideSell">-</b></div>
+</div>
+<nav class="nav" id="nav">
+<button class="active" data-page="home"><span class="ic">⌂</span><span data-i18n="nav.home">خانه</span></button>
+<button data-page="trades"><span class="ic">⇄</span><span data-i18n="nav.trades">ثبت معامله</span></button>
+<button data-page="history"><span class="ic">▤</span><span data-i18n="nav.history">تاریخچه معاملات</span></button>
+<button data-page="partners"><span class="ic">♧</span><span data-i18n="nav.partners">شرکا و سهم‌ها</span></button>
+<button data-page="analytics"><span class="ic">▥</span><span data-i18n="nav.analytics">تحلیل و نمودار</span></button>
+<button data-page="simulator"><span class="ic">◈</span><span data-i18n="nav.simulator">شبیه‌ساز</span></button>
+<button data-page="price"><span class="ic">◆</span><span data-i18n="nav.price">قیمت طلا</span></button>
+<button data-page="alerts"><span class="ic">♢</span><span data-i18n="nav.alerts">هشدارها</span></button>
+<button data-page="calculator"><span class="ic">＋</span><span data-i18n="nav.calculator">ماشین‌حساب</span></button>
+<button data-page="rules"><span class="ic">§</span><span data-i18n="nav.rules">قوانین</span></button>
+<button data-page="reports"><span class="ic">▦</span><span data-i18n="nav.reports">گزارش‌ها</span></button>
+<button data-page="backup"><span class="ic">⇩</span><span data-i18n="nav.backup">پشتیبان‌گیری</span></button>
+<div class="side-title" data-i18n="side.app">برنامه</div>
+<button data-page="guide"><span class="ic">ⓘ</span><span data-i18n="nav.guide">راهنما</span></button>
+<button data-page="settings"><span class="ic">⚙</span><span data-i18n="nav.settings">تنظیمات</span></button>
+<button data-page="about"><span class="ic">✦</span><span data-i18n="nav.about">درباره ما</span></button>
+</nav>
+<div class="side-foot">GOLD LEDGER 3.1<br>ORYA TEAM</div>
+</aside>
+<div class="backdrop" id="backdrop"></div>
+
+<main class="content">
+<section class="page active" id="page-home">
+<div class="page-head"><div><h1 data-i18n="home.title">داشبورد</h1><p data-i18n="home.sub">خلاصه وضعیت دارایی و معاملات</p></div><span class="badge" id="priceBadge" data-i18n="home.priceBadge">قیمت دستی</span></div>
+<div class="motiv hidden" id="motivBanner"><span class="q">✦</span><span class="t" id="motivText"></span></div>
+<div class="card hero">
+<div class="hero-label" data-i18n="home.grams">طلای موجود</div><div class="hero-value"><span id="grams">0</span> <small data-i18n="unit.gram">گرم</small></div>
+<div class="stats">
+<div class="stat"><small data-i18n="home.assetValue">ارزش تقریبی طلا</small><b id="assetValue">-</b></div>
+<div class="stat"><small data-i18n="home.cash">پول نقد خالص</small><b id="cash">0</b></div>
+<div class="stat"><small data-i18n="home.realized">سود تحقق‌یافته</small><b id="realized">0</b></div>
+<div class="stat"><small data-i18n="home.totalProfit">سود/زیان کل</small><b id="totalProfit">0</b></div>
+<div class="stat"><small data-i18n="home.avg">میانگین بهای موجودی</small><b id="avg">-</b></div>
+<div class="stat"><small data-i18n="home.lastPrice">آخرین قیمت هر گرم</small><b id="lastPrice">-</b></div>
+<div class="stat"><small data-i18n="home.tradeCount">تعداد معاملات</small><b id="tradeCount">0</b></div>
+<div class="stat"><small data-i18n="home.netValue">ارزش خالص تقریبی</small><b id="netValue">-</b></div>
+<div class="stat live" id="livePLStat" style="grid-column:span 2"><small data-i18n="home.livePL">سود/زیان لحظه‌ای زنده</small><b id="livePL">-</b></div>
+<div class="stat" id="priceChangeStat" style="grid-column:span 2"><small data-i18n="home.priceChange">تغییر قیمت نسبت به قبل</small><b id="priceChange">-</b></div>
+</div>
+<div class="rates-card">
+<div class="rate-box buy">
+<span class="arrow">▲</span>
+<div class="lbl" data-i18n="rates.buy">نرخ خرید</div>
+<div class="val" id="homeBuy">-</div>
+<div class="sub" id="homeBuySub">-</div>
+</div>
+<div class="rate-box sell">
+<span class="arrow down">▼</span>
+<div class="lbl" data-i18n="rates.sell">نرخ فروش</div>
+<div class="val" id="homeSell">-</div>
+<div class="sub" id="homeSellSub">-</div>
+</div>
+</div>
+</div>
+<div class="card"><h2 data-i18n="home.quickTrade">ثبت سریع معامله</h2><div class="seg"><button id="buyTab" class="buy" aria-pressed="true" data-i18n="trade.buy">خرید</button><button id="sellTab" class="sell" aria-pressed="false" data-i18n="trade.sell">فروش</button></div>
+<div class="grid2"><div class="field"><label for="tradeGrams" data-i18n="trade.grams">وزن (گرم)</label><input id="tradeGrams" type="number" min="0" step="any" placeholder="10" inputmode="decimal"></div><div class="field"><label for="tradePrice" data-i18n="trade.price">قیمت هر گرم</label><input id="tradePrice" type="number" min="0" step="any" placeholder="قیمت" inputmode="decimal"></div></div>
+<div class="field"><label for="tradeNote" data-i18n="trade.note">یادداشت اختیاری</label><input id="tradeNote" placeholder="..."></div>
+<div class="btnrow"><button class="btn secondary small" id="todayBtn" data-i18n="trade.today">تاریخ امروز</button><button class="btn small" id="usePriceBtn" data-i18n="trade.usePrice">استفاده از قیمت فعلی</button></div>
+<div class="message" id="tradeError"></div><button class="btn" id="saveTrade" data-i18n="trade.save">ذخیره معامله</button></div>
+<div class="card"><h2 data-i18n="home.chart">نمای کلی سود/زیان</h2><svg class="chart" id="homeChart" viewBox="0 0 600 180" role="img" aria-label="Chart"></svg><p class="hint" id="chartHint" data-i18n="home.chartHint">پس از ثبت معاملات، نمودار نمایش داده می‌شود.</p></div>
+<div class="card"><h2 data-i18n="home.recent">آخرین فعالیت‌ها</h2><div id="recentTrades" class="empty" data-i18n="home.noTrades">هنوز معامله‌ای ثبت نشده است.</div></div>
+</section>
+
+<section class="page" id="page-trades"><div class="page-head"><div><h1 data-i18n="trades.title">ثبت معامله</h1><p data-i18n="trades.sub">ثبت خرید یا فروش طلا</p></div></div><div class="card"><div class="seg"><button id="buyTab2" class="buy" aria-pressed="true" data-i18n="trade.buy">خرید</button><button id="sellTab2" class="sell" aria-pressed="false" data-i18n="trade.sell">فروش</button></div><div class="grid2"><div class="field"><label for="tradeGrams2" data-i18n="trade.grams">وزن به گرم</label><input id="tradeGrams2" type="number" min="0" step="any" inputmode="decimal"></div><div class="field"><label for="tradePrice2" data-i18n="trade.price">قیمت هر گرم</label><input id="tradePrice2" type="number" min="0" step="any" inputmode="decimal"></div></div><div class="field"><label for="tradeNote2" data-i18n="trade.note">یادداشت</label><input id="tradeNote2" placeholder="..."></div><div class="message" id="tradeError2"></div><button class="btn" id="saveTrade2" data-i18n="trade.save">ثبت معامله</button></div></section>
+
+<section class="page" id="page-history"><div class="page-head"><div><h1 data-i18n="history.title">تاریخچه معاملات</h1><p data-i18n="history.sub">جستجو، بررسی و حذف سوابق</p></div></div><div class="card"><div class="grid2"><div class="field"><label for="historySearch" data-i18n="history.search">جستجو</label><input id="historySearch" placeholder="..."></div><div class="field"><label for="historyType" data-i18n="history.type">نوع معامله</label><select id="historyType"><option value="all" data-i18n="history.all">همه</option><option value="buy" data-i18n="trade.buy">خرید</option><option value="sell" data-i18n="trade.sell">فروش</option></select></div></div><div class="table-wrap"><table><thead><tr><th data-i18n="history.th.type">نوع</th><th data-i18n="history.th.grams">وزن</th><th data-i18n="history.th.price">قیمت/گرم</th><th data-i18n="history.th.total">مبلغ</th><th data-i18n="history.th.date">تاریخ</th><th data-i18n="history.th.del">حذف</th></tr></thead><tbody id="historyRows"></tbody></table></div><p class="hint" data-i18n="history.hint">حذف معامله روی محاسبات موجودی و سود اثر می‌گذارد.</p></div></section>
+
+<section class="page" id="page-partners"><div class="page-head"><div><h1 data-i18n="partners.title">شرکا و سهم‌ها</h1><p data-i18n="partners.sub">تقسیم سود تحقق‌یافته فعلی بر اساس درصدها</p></div></div><div class="card"><div id="partnerResults"></div><p class="hint" data-i18n="partners.hint">مجموع سهم‌ها باید دقیقاً ۱۰۰٪ باشد.</p><div id="partnerEditor"></div><div class="btnrow"><button class="btn secondary" id="addPartner" data-i18n="partners.add">افزودن شریک</button><button class="btn" id="savePartners" data-i18n="partners.save">ذخیره سهم‌ها</button></div><div class="message" id="partnerMsg"></div></div></section>
+
+<section class="page" id="page-analytics"><div class="page-head"><div><h1 data-i18n="analytics.title">تحلیل و نمودار</h1><p data-i18n="analytics.sub">روند سود و موجودی</p></div></div><div class="card"><h2 data-i18n="analytics.chart">روند سود تحقق‌یافته</h2><svg class="chart" id="analyticsChart" viewBox="0 0 600 220"></svg><div class="grid2"><div class="stat"><small data-i18n="analytics.realized">سود تحقق‌یافته</small><b id="aRealized">0</b></div><div class="stat"><small data-i18n="analytics.unrealized">سود/زیان شناور</small><b id="aUnrealized">-</b></div></div></div></section>
+
+<section class="page" id="page-simulator"><div class="page-head"><div><h1 data-i18n="sim.title">شبیه‌ساز معامله</h1><p data-i18n="sim.sub">محاسبه اثر فروش و خرید دوباره</p></div></div><div class="card"><div class="grid2"><div class="field"><label for="simGrams" data-i18n="sim.grams">وزن</label><input id="simGrams" type="number" value="10" min="0" step="any" inputmode="decimal"></div><div class="field"><label for="simSell" data-i18n="sim.sell">قیمت فروش هر گرم</label><input id="simSell" type="number" value="8000" min="0" step="any" inputmode="decimal"></div><div class="field"><label for="simBuy" data-i18n="sim.buy">قیمت خرید دوباره</label><input id="simBuy" type="number" value="7600" min="0" step="any" inputmode="decimal"></div><div class="field"><label for="simSpread" data-i18n="sim.spread">هزینه/فرق بازار (%)</label><input id="simSpread" type="number" value="2" min="0" max="50" step="any" inputmode="decimal"></div></div><div class="notice" id="simResult"></div></div></section>
+
+<section class="page" id="page-price"><div class="page-head"><div><h1 data-i18n="price.title">قیمت طلا</h1><p data-i18n="price.sub">قیمت آنلاین تخمینی یا ورود دستی</p></div><button class="btn secondary small" id="fetchPrice" data-i18n="price.fetch">دریافت قیمت</button></div><div class="card"><div class="grid2"><div class="field"><label for="currency" data-i18n="price.currency">واحد پول</label><select id="currency"><option value="AFN">AFN</option><option value="USD">USD</option><option value="EUR">EUR</option><option value="PKR">PKR</option></select></div><div class="field"><label for="karat" data-i18n="price.karat">عیار</label><select id="karat"><option value="24">24</option><option value="22">22</option><option value="21" selected>21</option><option value="18">18</option><option value="14">14</option></select></div><div class="field"><label for="adjustment" data-i18n="price.adjust">تعدیل بازار محلی (%)</label><input id="adjustment" type="number" step="any" value="0" inputmode="decimal"></div><div class="field"><label for="manualPrice" data-i18n="price.manual">قیمت دستی هر گرم</label><input id="manualPrice" type="number" min="0" step="any" placeholder="..." inputmode="decimal"></div></div><div class="btnrow"><button class="btn" id="saveManualPrice" data-i18n="price.saveManual">ثبت قیمت دستی</button><button class="btn secondary" id="fetchPrice2" data-i18n="price.fetchOnline">به‌روزرسانی آنلاین</button></div><div class="notice" id="priceInfo" data-i18n="price.noPrice">قیمت هنوز ثبت نشده است.</div><p class="hint" data-i18n="price.hint">قیمت آنلاین بر پایه نرخ جهانی طلا و نرخ تبدیل ارز محاسبه می‌شود.</p></div></section>
+
+<section class="page" id="page-alerts"><div class="page-head"><div><h1 data-i18n="alerts.title">هشدارها و اهداف</h1><p data-i18n="alerts.sub">تنظیم سطح قیمت موردنظر</p></div></div><div class="card"><div class="grid2"><div class="field"><label for="targetSell" data-i18n="alerts.sell">هشدار فروش در قیمت</label><input id="targetSell" type="number" min="0" step="any" inputmode="decimal"></div><div class="field"><label for="targetBuy" data-i18n="alerts.buy">هشدار خرید در قیمت</label><input id="targetBuy" type="number" min="0" step="any" inputmode="decimal"></div></div><div class="field"><label for="alertCurrent" data-i18n="alerts.current">قیمت فعلی هر گرم</label><input id="alertCurrent" type="number" min="0" step="any" inputmode="decimal"></div><div class="btnrow"><button class="btn" id="saveTargets" data-i18n="alerts.save">ذخیره اهداف</button><button class="btn secondary" id="enableNotify" data-i18n="alerts.notify">فعال‌سازی اعلان</button></div><div class="notice" id="targetStatus"></div><p class="hint" data-i18n="alerts.hint">اعلان‌ها فقط وقتی برنامه یا مرورگر اجازه دهد نمایش داده می‌شوند.</p></div></section>
+
+<section class="page" id="page-calculator"><div class="page-head"><div><h1 data-i18n="calc.title">ماشین‌حساب طلا</h1><p data-i18n="calc.sub">محاسبه وزن، عیار و ارزش تقریبی</p></div></div><div class="card"><div class="grid2"><div class="field"><label for="calcWeight" data-i18n="calc.weight">وزن (گرم)</label><input id="calcWeight" type="number" min="0" step="any" value="10" inputmode="decimal"></div><div class="field"><label for="calcKarat" data-i18n="calc.karat">عیار</label><select id="calcKarat"><option>24</option><option>22</option><option selected>21</option><option>18</option><option>14</option></select></div><div class="field"><label for="calcPurePrice" data-i18n="calc.purePrice">قیمت هر گرم ۲۴ عیار</label><input id="calcPurePrice" type="number" min="0" step="any" inputmode="decimal"></div><div class="field"><label for="calcFee" data-i18n="calc.fee">اجرت/هزینه (%)</label><input id="calcFee" type="number" min="0" step="any" value="0" inputmode="decimal"></div></div><div class="notice" id="calcResult" data-i18n="calc.result">مقادیر را وارد کن.</div><p class="hint" data-i18n="calc.hint">این محاسبه تخمینی است.</p></div></section>
+
+<section class="page" id="page-rules">
+<div class="page-head"><div><h1 data-i18n="rules.title">قوانین</h1><p data-i18n="rules.sub">قوانین شخصی خود را مدیریت کن</p></div></div>
+<div class="card">
+<div class="field"><label for="ruleInput" data-i18n="rules.addLabel">قانون جدید</label><input id="ruleInput" maxlength="200" placeholder="..."></div>
+<div class="btnrow"><button class="btn" id="addRule" data-i18n="rules.add">افزودن قانون</button><button class="btn secondary" id="clearRules" data-i18n="rules.clear">پاک کردن همه</button></div>
+<div class="message" id="ruleMsg"></div>
+</div>
+<div class="card"><h2 data-i18n="rules.list">لیست قوانین</h2><div id="rulesList" class="empty" data-i18n="rules.empty">هنوز قانونی ثبت نشده است.</div></div>
+</section>
+
+<section class="page" id="page-reports"><div class="page-head"><div><h1 data-i18n="reports.title">گزارش‌ها</h1><p data-i18n="reports.sub">خلاصه قابل چاپ و خروجی فایل</p></div></div><div class="card"><div id="reportSummary"></div><div class="btnrow"><button class="btn" id="exportCsv" data-i18n="reports.csv">دانلود CSV معاملات</button><button class="btn secondary" id="printReport" data-i18n="reports.print">چاپ گزارش</button></div></div></section>
+
+<section class="page" id="page-backup"><div class="page-head"><div><h1 data-i18n="backup.title">پشتیبان‌گیری</h1><p data-i18n="backup.sub">اطلاعات را در جای امن نگهداری کن</p></div></div><div class="card"><div class="field"><label for="backupText" data-i18n="backup.label">فایل متنی پشتیبان JSON</label><textarea id="backupText" placeholder="..."></textarea></div><div class="btnrow"><button class="btn" id="makeBackup" data-i18n="backup.make">ساخت پشتیبان</button><button class="btn secondary" id="copyBackup" data-i18n="backup.copy">کپی متن</button><button class="btn secondary" id="downloadBackup" data-i18n="backup.download">دانلود JSON</button><button class="btn secondary" id="restoreBackup" data-i18n="backup.restore">بازیابی اطلاعات</button></div><div class="message" id="backupMsg"></div><p class="hint" data-i18n="backup.hint">بازیابی، اطلاعات فعلی را با نسخه پشتیبان جایگزین می‌کند.</p></div></section>
+
+<section class="page" id="page-guide"><div class="page-head"><div><h1 data-i18n="guide.title">راهنمای استفاده</h1><p data-i18n="guide.sub">شروع سریع با Gold Ledger</p></div></div><div class="card"><h2 data-i18n="guide.h1">۱. تنظیم موجودی آغازین</h2><p data-i18n="guide.p1">در تنظیمات، مقدار طلای موجود در شروع را وارد کن.</p><h2 data-i18n="guide.h2">۲. ثبت معامله</h2><p data-i18n="guide.p2">نوع معامله، وزن و قیمت هر گرم را وارد کن.</p><h2 data-i18n="guide.h3">۳. قیمت طلا</h2><p data-i18n="guide.p3">قیمت آنلاین تخمینی دریافت کن یا قیمت محلی را دستی ثبت کن.</p><h2 data-i18n="guide.h4">۴. پشتیبان‌گیری</h2><p data-i18n="guide.p4">به‌صورت منظم فایل JSON بساز و در محل امن نگهداری کن.</p></div></section>
+
+<section class="page" id="page-settings">
+<div class="page-head"><div><h1 data-i18n="settings.title">تنظیمات</h1><p data-i18n="settings.sub">اطلاعات پایه دفتر طلا</p></div></div>
+
+<div class="card"><h2 data-i18n="settings.lang">زبان برنامه</h2>
+<div class="lang-row">
+<button class="lang-btn" data-lang="fa" data-i18n="lang.fa">دری</button>
+<button class="lang-btn coming" data-lang="ps" data-i18n="lang.ps">پشتو</button>
+<button class="lang-btn" data-lang="en" data-i18n="lang.en">English</button>
+</div>
+<p class="hint" data-i18n="settings.langHint">زبان موردنظر را انتخاب کن. زبان پشتو در نسخه بعدی اضافه خواهد شد.</p>
+</div>
+
+<div class="card">
+<h2 data-i18n="settings.theme">تم رنگی</h2>
+<div class="theme-row" id="themeRow">
+<button class="theme-sw" data-theme="gold" aria-pressed="true"><span class="dot" style="background:linear-gradient(145deg,#f7e07a,#8f6f1a)"></span><span data-i18n="theme.gold">مشکی طلایی</span></button>
+<button class="theme-sw" data-theme="red" aria-pressed="false"><span class="dot" style="background:linear-gradient(145deg,#ff6f60,#8a1f1c)"></span><span data-i18n="theme.red">سیاه سرخ</span></button>
+<button class="theme-sw" data-theme="ice" aria-pressed="false"><span class="dot" style="background:linear-gradient(145deg,#8be1ff,#1a6a8a)"></span><span data-i18n="theme.ice">یخی آبی</span></button>
+<button class="theme-sw" data-theme="green" aria-pressed="false"><span class="dot" style="background:linear-gradient(145deg,#69f0ae,#007a33)"></span><span data-i18n="theme.green">زمردی</span></button>
+<button class="theme-sw" data-theme="purple" aria-pressed="false"><span class="dot" style="background:linear-gradient(145deg,#ce93d8,#6a2c7a)"></span><span data-i18n="theme.purple">بنفش سلطنتی</span></button>
+</div>
+<p class="hint" data-i18n="settings.themeHint">تم موردنظر را انتخاب کن. تغییر فوری اعمال می‌شود.</p>
+</div>
+
+<div class="card">
+<h2 data-i18n="settings.karat">عیار پیش‌فرض</h2>
+<div class="karat-row" id="karatRow">
+<button class="karat-btn" data-karat="24" aria-pressed="false">24</button>
+<button class="karat-btn" data-karat="22" aria-pressed="false">22</button>
+<button class="karat-btn" data-karat="21" aria-pressed="true">21</button>
+<button class="karat-btn" data-karat="18" aria-pressed="false">18</button>
+<button class="karat-btn" data-karat="14" aria-pressed="false">14</button>
+</div>
+<p class="hint" data-i18n="settings.karatHint">قیمت آنلاین بر اساس عیار انتخابی محاسبه می‌شود. تغییر عیار، قیمت‌های آنلاین بعدی را تغییر می‌دهد.</p>
+<div class="notice" id="karatInfo"></div>
+</div>
+
+<div class="card">
+<h2 data-i18n="settings.motiv">جمله انگیزشی روزانه</h2>
+<div class="seg">
+<button id="motivOn" class="buy" aria-pressed="false" data-i18n="settings.motivOn">فعال</button>
+<button id="motivOff" class="sell" aria-pressed="true" data-i18n="settings.motivOff">غیرفعال</button>
+</div>
+<p class="hint" data-i18n="settings.motivHint">اگر فعال باشد، هر بار باز شدن اپ یک جمله انگیزشی جدید نمایش داده می‌شود.</p>
+</div>
+
+<div class="card"><div class="grid2"><div class="field"><label for="initialGrams" data-i18n="settings.initGrams">موجودی اولیه (گرم)</label><input id="initialGrams" type="number" min="0" step="any" inputmode="decimal"></div><div class="field"><label for="initialCost" data-i18n="settings.initCost">بهای تمام‌شده هر گرم اولیه</label><input id="initialCost" type="number" min="0" step="any" placeholder="..." inputmode="decimal"></div></div><div class="btnrow"><button class="btn" id="saveSettings" data-i18n="settings.save">ذخیره تنظیمات</button><button class="btn danger" id="resetApp" data-i18n="settings.reset">پاک‌کردن همه اطلاعات</button></div><div class="message" id="settingsMsg"></div><p class="hint" data-i18n="settings.hint">اگر بهای طلای اولیه نامعلوم باشد، سود تحقق‌یافته معاملات جدید محاسبه می‌شود.</p></div>
+</section>
+
+<section class="page" id="page-about"><div class="page-head"><div><h1 data-i18n="about.title">درباره ما</h1><p data-i18n="about.sub">معرفی و راه‌های ارتباطی</p></div></div><div class="card about-box"><div class="about-mark">GOLD LEDGER</div><p class="muted" data-i18n="about.tagline">TRACK · TRADE · GROW</p><p data-i18n="about.desc1">GOLD LEDGER یک ابزار مدیریت و ثبت معاملات طلا است.</p><p data-i18n="about.desc2">اطلاعات معاملات در حافظه دستگاه شما ذخیره می‌شود.</p><div class="notice"><b class="gold" data-i18n="about.maker">سازنده</b><br>Abdulbayes Orya<br><br><b class="gold" data-i18n="about.team">تیم توسعه</b><br>ORYA TEAM</div></div><div class="card"><h2 data-i18n="about.contact">راه‌های ارتباطی</h2><div class="contact"><span>Phone / WhatsApp</span><a href="tel:0773288121">0773288121</a></div><div class="contact"><span>WhatsApp</span><a href="https://wa.me/93773288121" target="_blank" rel="noopener">Chat on WhatsApp ↗</a></div><div class="contact"><span>Email</span><a href="mailto:AbdulbayesOrya@gmail.com">AbdulbayesOrya@gmail.com</a></div><div class="contact"><span>Email</span><a href="mailto:Abdulbayesorya78@outlook.com">Abdulbayesorya78@outlook.com</a></div><p class="hint" style="text-align:center;margin-top:14px" data-i18n="about.rights">با احترام، ORYA TEAM<br>© 2026 GOLD LEDGER. All Rights Reserved.</p></div></section>
+
+<div class="footer">GOLD LEDGER 3.1 · ORYA TEAM</div>
+</main>
+</div>
+</div>
+<div id="toast" class="toast hidden" role="status"></div>
+<div id="softMsg" class="soft-msg" role="alert"></div>
+<script>
+(()=>{
+"use strict";
+const KEY="goldLedgerOfflineV31",OLD=["goldLedgerOfflineV30","goldLedgerOfflineV29","goldLedgerOfflineV28","goldLedgerOfflineV24","goldLedgerOfflineV23","goldLedgerOfflineV17","goldLedgerOfflineV1"];
+const $=id=>document.getElementById(id);
+
+/* 36 MOTIVATION QUOTES */
+const MOTIV=[
+ {fa:"هر معامله یک درس است، نه فقط یک عدد.",en:"Every trade is a lesson, not just a number."},
+ {fa:"صبر در طلا، طلا می‌سازد.",en:"Patience in gold builds gold."},
+ {fa:"سود واقعی از انضباط می‌آید، نه از شانس.",en:"Real profit comes from discipline, not luck."},
+ {fa:"دفترت را دقیق نگه دار تا آینده‌ات روشن باشد.",en:"Keep your ledger accurate and your future clear."},
+ {fa:"امروز یک گرم، فردا یک خزانه.",en:"One gram today, a treasury tomorrow."},
+ {fa:"قیمت را دنبال نکن؛ ارزش را بشناس.",en:"Don't chase price; know value."},
+ {fa:"هر تصمیم کوچک، سرمایه‌ات را بزرگ‌تر می‌کند.",en:"Every small decision grows your capital."},
+ {fa:"آرام باش، حساب کن، سپس اقدام کن.",en:"Stay calm, calculate, then act."},
+ {fa:"طلا برای کسانی است که می‌دانند کِی نگه دارند.",en:"Gold is for those who know when to hold."},
+ {fa:"دانستنِ قیمت امروز، سود فردا است.",en:"Knowing today's price is tomorrow's profit."},
+ {fa:"سرمایه‌ات را با ذهن، نه با احساس اداره کن.",en:"Manage capital with mind, not emotion."},
+ {fa:"هر روز یک قدم، یک سال یک مسیر.",en:"A step a day, a path a year."},
+ {fa:"از اشتباهاتت گزارش بگیر؛ از سودت درس.",en:"Log mistakes; learn from profit."},
+ {fa:"ثروت با نظم رشد می‌کند، نه با عجله.",en:"Wealth grows with order, not haste."},
+ {fa:"چشم به بازار، دست به دفتر.",en:"Eyes on market, hand on ledger."},
+ {fa:"سود کوچکِ پایدار، بهتر از سود بزرگِ ناپایدار است.",en:"Steady small profit beats big unstable profit."},
+ {fa:"در بازار طلا، صبور باش و هوشمند.",en:"In the gold market, be patient and smart."},
+ {fa:"هر گرم ارزش دارد؛ هر تصمیم هم.",en:"Every gram has value; so does every decision."},
+ {fa:"قیمت‌ها تغییر می‌کنند، اصول ثابت می‌مانند.",en:"Prices change, principles remain."},
+ {fa:"دفتر امروز، آرامش فردا.",en:"Today's ledger, tomorrow's peace."},
+ {fa:"بدون حساب، سود واقعی دیده نمی‌شود.",en:"Without accounting, real profit is invisible."},
+ {fa:"صبر، سرمایه‌ی اصلی هر معامله‌گر است.",en:"Patience is every trader's true capital."},
+ {fa:"هر فروش، یک آغاز تازه است.",en:"Every sale is a new beginning."},
+ {fa:"طلا در سکوت رشد می‌کند؛ تو هم آرام باش.",en:"Gold grows in silence; so should you."},
+ {fa:"سرمایه‌گذاری، هنرِ انتظار است.",en:"Investing is the art of waiting."},
+ {fa:"امروز دقیق‌تر، فردا موفق‌تر.",en:"More precise today, more successful tomorrow."},
+ {fa:"از هر معامله، یک تجربه بساز.",en:"Build experience from every trade."},
+ {fa:"بازار می‌ترسد، تو شجاع باش.",en:"The market fears; you be brave."},
+ {fa:"یک گرم کمتر، یک درس بیشتر.",en:"One gram less, one lesson more."},
+ {fa:"دفترت را دوست بدار؛ داستان تو را می‌گوید.",en:"Love your ledger; it tells your story."},
+ {fa:"طلا، دوستِ صبوران است.",en:"Gold is a friend to the patient."},
+ {fa:"قیمت را نبین، روند را ببین.",en:"Don't see the price; see the trend."},
+ {fa:"هر معامله‌گر خوب، یک دفتر خوب دارد.",en:"Every good trader has a good ledger."},
+ {fa:"زمان، بهترین مشاور بازار است.",en:"Time is the market's best advisor."},
+ {fa:"امروز را ثبت کن، فردا را بساز.",en:"Record today, build tomorrow."},
+ {fa:"اندک اندک، بسیار شود.",en:"Little by little, a lot."}
+];
+
+/* I18N */
+const I18N={
+  fa:{
+    "app.title":"Gold Ledger","app.tagline":"TRACK · TRADE · GROW","status.ready":"آماده","status.online":"آنلاین","status.offline":"آفلاین",
+    "side.manage":"مدیریت طلا","side.app":"برنامه",
+    "nav.home":"خانه","nav.trades":"ثبت معامله","nav.history":"تاریخچه معاملات","nav.partners":"شرکا و سهم‌ها","nav.analytics":"تحلیل و نمودار","nav.simulator":"شبیه‌ساز","nav.price":"قیمت طلا","nav.alerts":"هشدارها","nav.calculator":"ماشین‌حساب","nav.rules":"قوانین","nav.reports":"گزارش‌ها","nav.backup":"پشتیبان‌گیری","nav.guide":"راهنما","nav.settings":"تنظیمات","nav.about":"درباره ما",
+    "home.title":"داشبورد","home.sub":"خلاصه وضعیت دارایی و معاملات","home.priceBadge":"قیمت دستی","home.priceOnline":"قیمت آنلاین","home.noPrice":"بدون قیمت",
+    "home.grams":"طلای موجود","unit.gram":"گرم",
+    "home.assetValue":"ارزش تقریبی طلا","home.cash":"پول نقد خالص","home.realized":"سود تحقق‌یافته","home.totalProfit":"سود/زیان کل","home.avg":"میانگین بهای موجودی","home.lastPrice":"آخرین قیمت هر گرم","home.tradeCount":"تعداد معاملات","home.netValue":"ارزش خالص تقریبی",
+    "home.livePL":"سود/زیان لحظه‌ای زنده","home.priceChange":"تغییر قیمت نسبت به قبل",
+    "home.quickTrade":"ثبت سریع معامله","home.chart":"نمای کلی سود/زیان","home.chartHint":"پس از ثبت معاملات، نمودار نمایش داده می‌شود.","home.recent":"آخرین فعالیت‌ها","home.noTrades":"هنوز معامله‌ای ثبت نشده است.",
+    "rates.tag":"نرخ خرید / فروش","rates.buy":"نرخ خرید","rates.sell":"نرخ فروش","rates.buySub":"نسبت به بازار","rates.sellSub":"نسبت به بازار","rates.noPrice":"قیمت آنلاین موجود نیست","rates.buyPct":"٪ خرید","rates.sellPct":"٪ فروش",
+    "trade.buy":"خرید","trade.sell":"فروش","trade.grams":"وزن (گرم)","trade.price":"قیمت هر گرم","trade.note":"یادداشت اختیاری","trade.save":"ذخیره معامله","trade.today":"تاریخ امروز","trade.usePrice":"استفاده از قیمت فعلی",
+    "trades.title":"ثبت معامله","trades.sub":"ثبت خرید یا فروش طلا",
+    "history.title":"تاریخچه معاملات","history.sub":"جستجو، بررسی و حذف سوابق","history.search":"جستجو","history.type":"نوع معامله","history.all":"همه",
+    "history.th.type":"نوع","history.th.grams":"وزن","history.th.price":"قیمت/گرم","history.th.total":"مبلغ","history.th.date":"تاریخ","history.th.del":"حذف","history.hint":"حذف معامله روی محاسبات موجودی و سود اثر می‌گذارد.",
+    "partners.title":"شرکا و سهم‌ها","partners.sub":"تقسیم سود تحقق‌یافته فعلی بر اساس درصدها","partners.hint":"مجموع سهم‌ها باید دقیقاً ۱۰۰٪ باشد.","partners.add":"افزودن شریک","partners.save":"ذخیره سهم‌ها",
+    "analytics.title":"تحلیل و نمودار","analytics.sub":"روند سود و موجودی","analytics.chart":"روند سود تحقق‌یافته","analytics.realized":"سود تحقق‌یافته","analytics.unrealized":"سود/زیان شناور",
+    "sim.title":"شبیه‌ساز معامله","sim.sub":"محاسبه اثر فروش و خرید دوباره","sim.grams":"وزن","sim.sell":"قیمت فروش هر گرم","sim.buy":"قیمت خرید دوباره","sim.spread":"هزینه/فرق بازار (%)",
+    "price.title":"قیمت طلا","price.sub":"قیمت آنلاین تخمینی یا ورود دستی","price.fetch":"دریافت قیمت","price.currency":"واحد پول","price.karat":"عیار","price.adjust":"تعدیل بازار محلی (%)","price.manual":"قیمت دستی هر گرم","price.saveManual":"ثبت قیمت دستی","price.fetchOnline":"به‌روزرسانی آنلاین","price.noPrice":"قیمت هنوز ثبت نشده است.","price.hint":"قیمت آنلاین بر پایه نرخ جهانی طلا و نرخ تبدیل ارز محاسبه می‌شود.",
+    "alerts.title":"هشدارها و اهداف","alerts.sub":"تنظیم سطح قیمت موردنظر","alerts.sell":"هشدار فروش در قیمت","alerts.buy":"هشدار خرید در قیمت","alerts.current":"قیمت فعلی هر گرم","alerts.save":"ذخیره اهداف","alerts.notify":"فعال‌سازی اعلان","alerts.hint":"اعلان‌ها فقط وقتی برنامه یا مرورگر اجازه دهد نمایش داده می‌شوند.",
+    "calc.title":"ماشین‌حساب طلا","calc.sub":"محاسبه وزن، عیار و ارزش تقریبی","calc.weight":"وزن (گرم)","calc.karat":"عیار","calc.purePrice":"قیمت هر گرم ۲۴ عیار","calc.fee":"اجرت/هزینه (%)","calc.result":"مقادیر را وارد کن.","calc.hint":"این محاسبه تخمینی است.",
+    "rules.title":"قوانین","rules.sub":"قوانین شخصی خود را مدیریت کن","rules.addLabel":"قانون جدید","rules.add":"افزودن قانون","rules.clear":"پاک کردن همه","rules.list":"لیست قوانین","rules.empty":"هنوز قانونی ثبت نشده است.",
+    "reports.title":"گزارش‌ها","reports.sub":"خلاصه قابل چاپ و خروجی فایل","reports.csv":"دانلود CSV معاملات","reports.print":"چاپ گزارش",
+    "backup.title":"پشتیبان‌گیری","backup.sub":"اطلاعات را در جای امن نگهداری کن","backup.label":"فایل متنی پشتیبان JSON","backup.make":"ساخت پشتیبان","backup.copy":"کپی متن","backup.download":"دانلود JSON","backup.restore":"بازیابی اطلاعات","backup.hint":"بازیابی، اطلاعات فعلی را با نسخه پشتیبان جایگزین می‌کند.",
+    "guide.title":"راهنمای استفاده","guide.sub":"شروع سریع با Gold Ledger","guide.h1":"۱. تنظیم موجودی آغازین","guide.p1":"در تنظیمات، مقدار طلای موجود در شروع را وارد کن.","guide.h2":"۲. ثبت معامله","guide.p2":"نوع معامله، وزن و قیمت هر گرم را وارد کن.","guide.h3":"۳. قیمت طلا","guide.p3":"قیمت آنلاین تخمینی دریافت کن یا قیمت محلی را دستی ثبت کن.","guide.h4":"۴. پشتیبان‌گیری","guide.p4":"به‌صورت منظم فایل JSON بساز و در محل امن نگهداری کن.",
+    "settings.title":"تنظیمات","settings.sub":"اطلاعات پایه دفتر طلا","settings.lang":"زبان برنامه","settings.langHint":"زبان موردنظر را انتخاب کن. زبان پشتو در نسخه بعدی اضافه خواهد شد.","settings.theme":"تم رنگی","settings.themeHint":"تم موردنظر را انتخاب کن. تغییر فوری اعمال می‌شود.","settings.karat":"عیار پیش‌فرض","settings.karatHint":"قیمت آنلاین بر اساس عیار انتخابی محاسبه می‌شود. تغییر عیار، قیمت‌های آنلاین بعدی را تغییر می‌دهد.","settings.motiv":"جمله انگیزشی روزانه","settings.motivOn":"فعال","settings.motivOff":"غیرفعال","settings.motivHint":"اگر فعال باشد، هر بار باز شدن اپ یک جمله انگیزشی جدید نمایش داده می‌شود.","settings.initGrams":"موجودی اولیه (گرم)","settings.initCost":"بهای تمام‌شده هر گرم اولیه","settings.save":"ذخیره تنظیمات","settings.reset":"پاک‌کردن همه اطلاعات","settings.hint":"اگر بهای طلای اولیه نامعلوم باشد، سود تحقق‌یافته معاملات جدید محاسبه می‌شود.",
+    "karat.info":"عیار فعلی: {k} | موجودی: {g} گرم | قیمت آنلاین بعدی بر اساس عیار {k} محاسبه می‌شود.",
+    "theme.gold":"مشکی طلایی","theme.red":"سیاه سرخ","theme.ice":"یخی آبی","theme.green":"زمردی","theme.purple":"بنفش سلطنتی",
+    "about.title":"درباره ما","about.sub":"معرفی و راه‌های ارتباطی","about.tagline":"TRACK · TRADE · GROW","about.desc1":"GOLD LEDGER یک ابزار مدیریت و ثبت معاملات طلا است.","about.desc2":"اطلاعات معاملات در حافظه دستگاه شما ذخیره می‌شود.","about.maker":"سازنده","about.team":"تیم توسعه","about.contact":"راه‌های ارتباطی","about.rights":"با احترام، ORYA TEAM<br>© 2026 GOLD LEDGER. All Rights Reserved.",
+    "lang.fa":"دری","lang.ps":"پشتو","lang.en":"English",
+    "toast.saved":"معامله ثبت شد.","toast.deleted":"معامله حذف شد.","toast.priceManual":"قیمت دستی ثبت شد.","toast.priceOnline":"قیمت آنلاین به‌روزرسانی شد.","toast.priceFail":"قیمت آنلاین دریافت نشد.","toast.targets":"اهداف ذخیره شد.","toast.partners":"اطلاعات شرکا ذخیره شد.","toast.settings":"تنظیمات ذخیره شد.","toast.reset":"اطلاعات برنامه پاک شد.","toast.restored":"بازیابی انجام شد.","toast.invalidBackup":"فایل پشتیبان معتبر نیست.","toast.notifyOn":"اعلان فعال شد.","toast.notifyOff":"اجازه اعلان داده نشد.","toast.notifyFail":"درخواست اعلان ناموفق بود.","toast.notifyNoSupport":"این مرورگر اعلان را پشتیبانی نمی‌کند.","toast.noInternet":"برای دریافت قیمت آنلاین به اینترنت نیاز است.","toast.needValues":"وزن و قیمت باید بیشتر از صفر باشد.","toast.notEnough":"موجودی کافی نیست.","toast.currencyChanged":"واحد پول تغییر کرد.","toast.maxPartners":"حداکثر ۲۰ شریک.","toast.partners100":"مجموع درصدها باید ۱۰۰ باشد.","toast.copied":"متن کپی شد.","toast.selectCopy":"متن را انتخاب و کپی کن.","toast.invalidPrice":"قیمت معتبر وارد کن.","toast.saveFailed":"ذخیره‌سازی ناموفق بود.","toast.readFailed":"اطلاعات ذخیره‌شده قابل خواندن نبود.","toast.swUpdate":"نسخه جدید آماده است. رفرش کن.","toast.todaySet":"تاریخ امروز تنظیم شد.","toast.priceUsed":"قیمت فعلی اعمال شد.","toast.noPriceYet":"قیمت فعلی موجود نیست.","toast.ruleAdded":"قانون اضافه شد.","toast.ruleDeleted":"قانون حذف شد.","toast.ruleEmpty":"متن قانون خالی است.","toast.rulesCleared":"همه قوانین پاک شد.","toast.themeChanged":"تم تغییر کرد.","toast.motivOn":"جمله انگیزشی فعال شد.","toast.motivOff":"جمله انگیزشی غیرفعال شد.","toast.karatChanged":"عیار تغییر کرد. قیمت آنلاین بعدی بر اساس عیار جدید محاسبه می‌شود.",
+    "soft.ps":"زبان پشتو در نسخه بعدی اضافه خواهد شد. سپاس از صبر شما.",
+    "confirm.delete":"این معامله حذف شود؟","confirm.restore":"اطلاعات فعلی با نسخه پشتیبان جایگزین شود؟","confirm.reset":"تمام اطلاعات پاک شود؟ قابل برگشت نیست.","confirm.clearRules":"همه قوانین پاک شود؟",
+    "chart.empty":"هنوز داده‌ای برای نمودار وجود ندارد","chart.hintAfter":"نمودار سود تحقق‌یافته، به","chart.noPrice":"قیمت بازار ثبت نشده",
+    "targets.noPrice":"قیمت فعلی را وارد کن.","targets.sellReached":"قیمت به هدف فروش رسیده است.","targets.sellDistance":"فاصله تا هدف فروش:","targets.buyReached":"قیمت به هدف خرید رسیده است.","targets.buyDistance":"فاصله تا هدف خرید:","targets.none":"هدف خرید یا فروش تعیین نشده است.",
+    "sim.complete":"مقادیر را کامل وارد کن.","sim.result":"پس از فروش و خرید دوباره:","sim.diff":"تفاوت:",
+    "calc.complete":"وزن، عیار و قیمت را وارد کن.","calc.pure":"طلای خالص:","calc.value":"ارزش تقریبی:",
+    "price.info":"قیمت هر گرم:","price.source":"منبع:","price.sourceOnline":"آنلاین","price.sourceManual":"دستی","price.time":"زمان:","price.unknown":"نامشخص","price.fetching":"در حال دریافت...","price.failDetail":"دریافت ناموفق:",
+    "history.empty":"معامله‌ای پیدا نشد.","recent.noNote":"بدون یادداشت","partner.new":"شریک جدید","partner.name":"نام شریک","partner.share":"درصد سهم","partner.total":"مجموع درصد","partner.untitled":"شریک",
+    "reports.buys":"تعداد خرید","reports.sells":"تعداد فروش","reports.buyGrams":"مجموع وزن خرید","reports.sellGrams":"مجموع وزن فروش","reports.realized":"سود تحقق‌یافته","reports.cash":"پول نقد خالص",
+    "csv.type":"نوع","csv.grams":"وزن","csv.price":"قیمت هر گرم","csv.total":"مبلغ","csv.date":"تاریخ","csv.note":"یادداشت",
+    "err.gold":"Gold price unavailable","err.fx":"FX unavailable","err.goldResp":"Invalid gold response","err.rate":"نرخ تبدیل در دسترس نیست",
+    "live.waiting":"در انتظار قیمت...","live.up":"سود زنده","live.down":"زیان زنده","chg.same":"بدون تغییر","chg.up":"افزایش","chg.down":"کاهش"
+  },
+  en:{
+    "app.title":"Gold Ledger","app.tagline":"TRACK · TRADE · GROW","status.ready":"Ready","status.online":"Online","status.offline":"Offline",
+    "side.manage":"Gold Management","side.app":"App",
+    "nav.home":"Home","nav.trades":"New Trade","nav.history":"History","nav.partners":"Partners","nav.analytics":"Analytics","nav.simulator":"Simulator","nav.price":"Gold Price","nav.alerts":"Alerts","nav.calculator":"Calculator","nav.rules":"Rules","nav.reports":"Reports","nav.backup":"Backup","nav.guide":"Guide","nav.settings":"Settings","nav.about":"About",
+    "home.title":"Dashboard","home.sub":"Asset and trade summary","home.priceBadge":"Manual price","home.priceOnline":"Online price","home.noPrice":"No price",
+    "home.grams":"Gold held","unit.gram":"g",
+    "home.assetValue":"Gold value","home.cash":"Net cash","home.realized":"Realized profit","home.totalProfit":"Total P/L","home.avg":"Avg cost","home.lastPrice":"Last price/g","home.tradeCount":"Trades","home.netValue":"Net value",
+    "home.livePL":"Live P/L","home.priceChange":"Price change",
+    "home.quickTrade":"Quick trade","home.chart":"Profit/Loss overview","home.chartHint":"Chart appears after trades.","home.recent":"Recent activity","home.noTrades":"No trades yet.",
+    "rates.tag":"Buy / Sell rates","rates.buy":"Buy rate","rates.sell":"Sell rate","rates.buySub":"vs market","rates.sellSub":"vs market","rates.noPrice":"Online price not available","rates.buyPct":"% buy","rates.sellPct":"% sell",
+    "trade.buy":"Buy","trade.sell":"Sell","trade.grams":"Weight (g)","trade.price":"Price per gram","trade.note":"Optional note","trade.save":"Save trade","trade.today":"Today's date","trade.usePrice":"Use current price",
+    "trades.title":"New Trade","trades.sub":"Record a buy or sell",
+    "history.title":"Trade History","history.sub":"Search, review, delete","history.search":"Search","history.type":"Type","history.all":"All",
+    "history.th.type":"Type","history.th.grams":"Weight","history.th.price":"Price/g","history.th.total":"Total","history.th.date":"Date","history.th.del":"Delete","history.hint":"Deleting affects inventory and profit.",
+    "partners.title":"Partners & Shares","partners.sub":"Split realized profit by %","partners.hint":"Shares must sum to 100%.","partners.add":"Add partner","partners.save":"Save shares",
+    "analytics.title":"Analytics","analytics.sub":"Profit and inventory trend","analytics.chart":"Realized profit trend","analytics.realized":"Realized profit","analytics.unrealized":"Unrealized P/L",
+    "sim.title":"Trade Simulator","sim.sub":"Sell and re-buy effect","sim.grams":"Weight","sim.sell":"Sell price","sim.buy":"Re-buy price","sim.spread":"Spread (%)",
+    "price.title":"Gold Price","price.sub":"Online estimate or manual","price.fetch":"Fetch price","price.currency":"Currency","price.karat":"Karat","price.adjust":"Local adjustment (%)","price.manual":"Manual price/g","price.saveManual":"Save manual","price.fetchOnline":"Refresh online","price.noPrice":"No price yet.","price.hint":"Online price is based on global gold and FX rates.",
+    "alerts.title":"Alerts & Targets","alerts.sub":"Set price levels","alerts.sell":"Sell alert at","alerts.buy":"Buy alert at","alerts.current":"Current price","alerts.save":"Save targets","alerts.notify":"Enable notifications","alerts.hint":"Notifications appear when allowed.",
+    "calc.title":"Gold Calculator","calc.sub":"Weight, karat, value","calc.weight":"Weight (g)","calc.karat":"Karat","calc.purePrice":"24k price/g","calc.fee":"Fee (%)","calc.result":"Enter values.","calc.hint":"Estimate only.",
+    "rules.title":"Rules","rules.sub":"Manage your personal rules","rules.addLabel":"New rule","rules.add":"Add rule","rules.clear":"Clear all","rules.list":"Rules list","rules.empty":"No rules yet.",
+    "reports.title":"Reports","reports.sub":"Printable summary","reports.csv":"Download CSV","reports.print":"Print report",
+    "backup.title":"Backup","backup.sub":"Keep data safe","backup.label":"JSON backup text","backup.make":"Create backup","backup.copy":"Copy text","backup.download":"Download JSON","backup.restore":"Restore data","backup.hint":"Restore replaces current data.",
+    "guide.title":"Guide","guide.sub":"Quick start","guide.h1":"1. Starting inventory","guide.p1":"Set initial gold in Settings.","guide.h2":"2. Record trades","guide.p2":"Enter type, weight and price.","guide.h3":"3. Gold price","guide.p3":"Fetch online or enter manually.","guide.h4":"4. Backup","guide.p4":"Create JSON backup regularly.",
+    "settings.title":"Settings","settings.sub":"Ledger basics","settings.lang":"App language","settings.langHint":"Choose your language. Pashto will be added later.","settings.theme":"Color theme","settings.themeHint":"Pick a theme. Applies instantly.","settings.karat":"Default karat","settings.karatHint":"Online price is calculated based on selected karat. Changing karat affects future online prices.","settings.motiv":"Daily motivational quote","settings.motivOn":"On","settings.motivOff":"Off","settings.motivHint":"When enabled, a new quote shows each time the app opens.","settings.initGrams":"Initial grams","settings.initCost":"Initial cost/g","settings.save":"Save settings","settings.reset":"Reset everything","settings.hint":"If initial cost unknown, unrealized P/L may be off.",
+    "karat.info":"Current karat: {k} | Inventory: {g} g | Next online price is based on {k}k.",
+    "theme.gold":"Black Gold","theme.red":"Black Red","theme.ice":"Ice Blue","theme.green":"Emerald","theme.purple":"Royal Purple",
+    "about.title":"About","about.sub":"Info and contact","about.tagline":"TRACK · TRADE · GROW","about.desc1":"GOLD LEDGER is a gold trade management tool.","about.desc2":"All data stored on your device.","about.maker":"Maker","about.team":"Team","about.contact":"Contact","about.rights":"Regards, ORYA TEAM<br>© 2026 GOLD LEDGER. All Rights Reserved.",
+    "lang.fa":"Dari","lang.ps":"Pashto","lang.en":"English",
+    "toast.saved":"Trade saved.","toast.deleted":"Trade deleted.","toast.priceManual":"Manual price saved.","toast.priceOnline":"Online price updated.","toast.priceFail":"Fetch failed.","toast.targets":"Targets saved.","toast.partners":"Partners saved.","toast.settings":"Settings saved.","toast.reset":"Cleared.","toast.restored":"Restored.","toast.invalidBackup":"Invalid backup.","toast.notifyOn":"Notifications enabled.","toast.notifyOff":"Denied.","toast.notifyFail":"Request failed.","toast.notifyNoSupport":"Not supported.","toast.noInternet":"Internet required.","toast.needValues":"Weight & price > 0.","toast.notEnough":"Not enough inventory.","toast.currencyChanged":"Currency changed.","toast.maxPartners":"Max 20 partners.","toast.partners100":"Must total 100.","toast.copied":"Copied.","toast.selectCopy":"Select & copy.","toast.invalidPrice":"Invalid price.","toast.saveFailed":"Save failed.","toast.readFailed":"Read failed.","toast.swUpdate":"New version ready. Refresh.","toast.todaySet":"Today's date set.","toast.priceUsed":"Current price applied.","toast.noPriceYet":"No current price.","toast.ruleAdded":"Rule added.","toast.ruleDeleted":"Rule deleted.","toast.ruleEmpty":"Rule text is empty.","toast.rulesCleared":"All rules cleared.","toast.themeChanged":"Theme changed.","toast.motivOn":"Motivational quote enabled.","toast.motivOff":"Motivational quote disabled.","toast.karatChanged":"Karat changed. Next online price uses new karat.",
+    "soft.ps":"Pashto language will be added in a future version. Thanks for your patience.",
+    "confirm.delete":"Delete this trade?","confirm.restore":"Replace current data?","confirm.reset":"Erase all? Cannot undo.","confirm.clearRules":"Clear all rules?",
+    "chart.empty":"No chart data","chart.hintAfter":"Profit chart, in","chart.noPrice":"No market price",
+    "targets.noPrice":"Enter a price.","targets.sellReached":"Sell target reached.","targets.sellDistance":"Distance:","targets.buyReached":"Buy target reached.","targets.buyDistance":"Distance:","targets.none":"No targets set.",
+    "sim.complete":"Fill all.","sim.result":"After sell & re-buy:","sim.diff":"Diff:",
+    "calc.complete":"Enter values.","calc.pure":"Pure:","calc.value":"Value:",
+    "price.info":"Price:","price.source":"Source:","price.sourceOnline":"Online","price.sourceManual":"Manual","price.time":"Time:","price.unknown":"Unknown","price.fetching":"Fetching...","price.failDetail":"Failed:",
+    "history.empty":"No trades.","recent.noNote":"No note","partner.new":"New partner","partner.name":"Name","partner.share":"Share %","partner.total":"Total %","partner.untitled":"Partner",
+    "reports.buys":"Buys","reports.sells":"Sells","reports.buyGrams":"Buy weight","reports.sellGrams":"Sell weight","reports.realized":"Realized","reports.cash":"Net cash",
+    "csv.type":"Type","csv.grams":"Weight","csv.price":"Price/g","csv.total":"Total","csv.date":"Date","csv.note":"Note",
+    "err.gold":"Gold unavailable","err.fx":"FX unavailable","err.goldResp":"Invalid","err.rate":"Rate unavailable",
+    "live.waiting":"Waiting for price...","live.up":"Live profit","live.down":"Live loss","chg.same":"No change","chg.up":"Up","chg.down":"Down"
+  }
+};
+let lang="fa";
+const t=k=>(I18N[lang]&&I18N[lang][k])||I18N.fa[k]||k;
+
+const defaults=()=>({
+  version:31,init:10,initialCost:0,trades:[],
+  partners:[{id:"p1",n:"من",p:34},{id:"p2",n:"مادر",p:33},{id:"p3",n:"خاله",p:33}],
+  price:null,priceAt:null,priceSource:"",pricePrev:null,
+  currency:"AFN",karat:21,adjustment:0,tSell:null,tBuy:null,
+  alerts:{sellNotified:false,buyNotified:false},
+  lang:"fa",theme:"gold",motiv:true,
+  rules:[],ruleDay:null,ruleIdx:0,motivOpenIdx:0
+});
+let state=defaults(),tradeType="buy",toastTimer,softTimer;
+const num=v=>{const n=Number(v);return Number.isFinite(n)?n:0};
+const fmt=(v,d=2)=>Number.isFinite(v)?v.toLocaleString("en-US",{maximumFractionDigits:d}):"-";
+const money=v=>fmt(v,0)+" "+state.currency;
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function toast(s){const el=$("toast");el.textContent=s;el.classList.remove("hidden");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.add("hidden"),2600)}
+function softMsg(s,dur=10000){
+ const el=$("softMsg");el.textContent=s;el.classList.add("show");
+ clearTimeout(softTimer);softTimer=setTimeout(()=>el.classList.remove("show"),dur);
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));return true}catch(e){toast(t("toast.saveFailed"));return false}}
+function validTrade(x){return x&&["buy","sell"].includes(x.type)&&num(x.grams)>0&&num(x.price)>0}
+
+function migrate(d){
+ if(!d||!Array.isArray(d.trades))return false;
+ const s=defaults();
+ s.init=Math.max(0,num(d.init??10));
+ s.initialCost=Math.max(0,num(d.initialCost));
+ s.trades=d.trades.filter(validTrade).map((x,i)=>({id:String(x.id??Date.now()+i),type:x.type,grams:num(x.grams),price:num(x.price),note:String(x.note||"").slice(0,160),date:String(x.date||new Date().toISOString()),created:num(x.created)||Date.now()+i})).sort((a,b)=>a.created-b.created);
+ if(Array.isArray(d.partners)&&d.partners.length)s.partners=d.partners.slice(0,20).map((x,i)=>({id:String(x.id||"p"+i),n:String(x.n||"شریک").slice(0,30),p:Math.max(0,num(x.p))}));
+ s.tSell=d.tSell>0?num(d.tSell):null;
+ s.tBuy=d.tBuy>0?num(d.tBuy):null;
+ s.price=num(d.price)>0?num(d.price):null;
+ s.priceAt=d.priceAt||d.priceT||null;
+ s.priceSource=d.priceSource||d.priceSrc||"";
+ s.pricePrev=num(d.pricePrev)>0?num(d.pricePrev):null;
+ s.currency=d.currency||"AFN";
+ s.karat=[24,22,21,18,14].includes(num(d.karat))?num(d.karat):21;
+ s.adjustment=num(d.adjustment);
+ s.lang=(d.lang==="en")?"en":"fa";
+ s.theme=["gold","red","ice","green","purple"].includes(d.theme)?d.theme:"gold";
+ s.motiv=d.motiv!==false;
+ s.rules=Array.isArray(d.rules)?d.rules.filter(x=>typeof x==="string"&&x.trim()).slice(0,200).map(x=>x.trim().slice(0,200)):[];
+ s.ruleDay=d.ruleDay||null;
+ s.ruleIdx=num(d.ruleIdx);
+ s.motivOpenIdx=num(d.motivOpenIdx);
+ if(d.alerts&&typeof d.alerts==="object")s.alerts={sellNotified:!!d.alerts.sellNotified,buyNotified:!!d.alerts.buyNotified};
+ return s;
+}
+function load(){try{
+  let raw=null;
+  for(const k of [KEY,...OLD]){raw=localStorage.getItem(k);if(raw)break}
+  if(raw){const d=JSON.parse(raw),m=migrate(d);if(m)state=m;}
+ }catch(e){toast(t("toast.readFailed"));}save()}
+
+function applyTheme(){
+ document.body.setAttribute("data-theme",state.theme);
+ document.querySelectorAll(".theme-sw").forEach(b=>b.setAttribute("aria-pressed",b.dataset.theme===state.theme));
+}
+function applyI18n(){
+ document.documentElement.lang=lang==="en"?"en":"fa";
+ document.documentElement.dir=lang==="en"?"ltr":"rtl";
+ document.querySelectorAll("[data-i18n]").forEach(el=>{const k=el.dataset.i18n;const v=t(k);if(v)el.innerHTML=v});
+ document.querySelectorAll(".lang-btn").forEach(b=>b.setAttribute("aria-pressed",b.dataset.lang===lang&&!b.classList.contains("coming")));
+ render();
+}
+function setLang(l){
+ if(l==="ps"){softMsg(t("soft.ps"),10000);return}
+ if(!I18N[l])return;
+ lang=l;state.lang=l;save();applyI18n();
+}
+
+function calc(){
+ let grams=state.init,cash=0,avgCost=state.initialCost,realized=0,points=[];
+ state.trades.slice().sort((a,b)=>(a.created||0)-(b.created||0)).forEach(x=>{
+  const value=x.grams*x.price;
+  if(x.type==="buy"){const total=grams*avgCost+value;grams+=x.grams;avgCost=grams?total/grams:0;cash-=value;}
+  else{const sg=Math.min(x.grams,grams);const cost=sg*avgCost;realized+=sg*x.price-cost;grams-=sg;cash+=sg*x.price;if(grams<1e-9){grams=0;avgCost=0;}}
+  points.push(realized);
+ });
+ const market=state.price||null,asset=market?grams*market:null,unrealized=market?grams*(market-avgCost):null;
+ return{grams,cash,avgCost,realized,unrealized,totalProfit:market?realized+unrealized:realized,asset,net:asset===null?null:asset+cash,points};
+}
+
+function getRates(){
+ if(!state.price)return{ok:false}
+ const buyPrice=state.price*0.98;
+ const sellPrice=state.price*1.02;
+ return{ok:true,buy:buyPrice,sell:sellPrice,buyPct:-2,sellPct:2,market:state.price};
+}
+function renderRates(){
+ const r=getRates();
+ const sB=$("sideBuy"),sS=$("sideSell");
+ const hB=$("homeBuy"),hS=$("homeSell"),hBsub=$("homeBuySub"),hSsub=$("homeSellSub");
+ if(!r.ok){
+  sB.textContent=t("rates.noPrice");sS.textContent=t("rates.noPrice");
+  hB.textContent="-";hS.textContent="-";
+  hBsub.textContent=t("rates.noPrice");hSsub.textContent=t("rates.noPrice");
+  return;
+ }
+ sB.textContent=money(r.buy)+" ("+r.buyPct+"%)";
+ sS.textContent=money(r.sell)+" (+"+r.sellPct+"%)";
+ hB.textContent=money(r.buy);
+ hS.textContent=money(r.sell);
+ hBsub.textContent=r.buyPct+"% "+t("rates.buyPct")+" · "+t("rates.buySub");
+ hSsub.textContent="+"+r.sellPct+"% "+t("rates.sellPct")+" · "+t("rates.sellSub");
+}
+
+function setType(x){tradeType=x;["buyTab","buyTab2"].forEach(id=>$(id).setAttribute("aria-pressed",x==="buy"));["sellTab","sellTab2"].forEach(id=>$(id).setAttribute("aria-pressed",x==="sell"))}
+function addTrade(prefix){
+ const suffix=prefix==="trade"?"":"2";
+ const g=num($("tradeGrams"+suffix).value),p=num($("tradePrice"+suffix).value);
+ const err=$(prefix==="trade"?"tradeError":"tradeError2");
+ const note=$("tradeNote"+suffix).value.trim();
+ err.textContent="";
+ if(!(g>0&&p>0)){err.textContent=t("toast.needValues");return}
+ const c=calc();
+ if(tradeType==="sell"&&g>c.grams+1e-8){err.textContent=t("toast.notEnough")+" "+fmt(c.grams,3)+" "+t("unit.gram");return}
+ state.trades.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random()),type:tradeType,grams:g,price:p,note,date:new Date().toLocaleDateString("en-CA"),created:Date.now()});
+ save();
+ $("tradeGrams"+suffix).value="";$("tradePrice"+suffix).value="";$("tradeNote"+suffix).value="";
+ render();toast(t("toast.saved"));
+}
+
+function nav(page){
+ document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+page));
+ document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
+ window.scrollTo({top:0,behavior:"smooth"});
+ if(window.innerWidth<=800) closeSide();
+}
+
+function isMobile(){return window.innerWidth<=800}
+function openSide(){
+ const sb=$("sidebar");
+ sb.classList.add("open");
+ $("backdrop").classList.add("show");
+ if(isMobile()) document.body.classList.add("locked");
+ sb.scrollTop=0;
+}
+function closeSide(){
+ $("sidebar").classList.remove("open");
+ $("backdrop").classList.remove("show");
+ document.body.classList.remove("locked");
+}
+function ensureOpenState(){
+ if(!isMobile()){
+  $("sidebar").classList.remove("open");
+  $("backdrop").classList.remove("show");
+  document.body.classList.remove("locked");
+ }
+}
+
+function renderHistory(){
+ const q=$("historySearch").value.toLowerCase(),type=$("historyType").value;
+ const rows=state.trades.slice().sort((a,b)=>b.created-a.created).filter(x=>(type==="all"||type===x.type)&&[x.note,x.date,x.price,x.grams,x.type].join(" ").toLowerCase().includes(q));
+ $("historyRows").innerHTML=rows.length?rows.map(x=>`<tr><td><span class="badge ${x.type}">${x.type==="buy"?t("trade.buy"):t("trade.sell")}</span></td><td>${fmt(x.grams,3)}</td><td>${fmt(x.price,2)}</td><td>${fmt(x.grams*x.price,2)}</td><td>${esc(x.date)}</td><td><button class="btn danger small" data-delete="${esc(x.id)}">${t("history.th.del")}</button></td></tr>`).join(""):`<tr><td colspan="6" class="empty">${t("history.empty")}</td></tr>`;
+}
+
+function drawChart(id,points){
+ const svg=$(id);svg.innerHTML="";
+ const cs=getComputedStyle(document.body);
+ const accB=cs.getPropertyValue("--acc-b").trim()||"#f7e07a";
+ const accD=cs.getPropertyValue("--acc-d").trim()||"#8f6f1a";
+ const lineC=cs.getPropertyValue("--line").trim()||"#5a481d";
+ const muted=cs.getPropertyValue("--muted").trim()||"#c9b574";
+ if(!points.length){svg.innerHTML=`<text x="300" y="100" text-anchor="middle" fill="${muted}" font-size="14">${t("chart.empty")}</text>`;return}
+ const ns="http://www.w3.org/2000/svg",W=600,H=id==="homeChart"?180:220,p=22,min=Math.min(0,...points),max=Math.max(0,...points),range=max-min||1;
+ const X=i=>p+(points.length===1?(W-2*p)/2:i*(W-2*p)/(points.length-1));
+ const Y=v=>H-p-(v-min)*(H-2*p)/range;
+ const line=document.createElementNS(ns,"line");
+ line.setAttribute("x1",p);line.setAttribute("x2",W-p);line.setAttribute("y1",Y(0));line.setAttribute("y2",Y(0));
+ line.setAttribute("stroke",lineC);line.setAttribute("stroke-dasharray","5 5");svg.appendChild(line);
+ const poly=document.createElementNS(ns,"polyline");
+ poly.setAttribute("points",points.map((v,i)=>X(i)+","+Y(v)).join(" "));
+ poly.setAttribute("fill","none");poly.setAttribute("stroke",accB);poly.setAttribute("stroke-width","3");poly.setAttribute("stroke-linejoin","round");svg.appendChild(poly);
+ points.forEach((v,i)=>{const c=document.createElementNS(ns,"circle");c.setAttribute("cx",X(i));c.setAttribute("cy",Y(v));c.setAttribute("r","3.5");c.setAttribute("fill",v>=0?accB:accD);svg.appendChild(c)});
+}
+
+function renderPartners(c,editor=true){
+ const total=state.partners.reduce((a,p)=>a+p.p,0);
+ $("partnerResults").innerHTML=state.partners.map(p=>`<div class="split-row"><span>${esc(p.n)} (${fmt(p.p,1)}٪)</span><b>${fmt(c.realized*p.p/100,2)} ${state.currency}</b></div>`).join("")+`<div class="split-row"><b>${t("partner.total")}</b><b>${fmt(total,2)}٪</b></div>`;
+ if(editor)$("partnerEditor").innerHTML=state.partners.map((p,i)=>`<div class="grid2" style="margin-top:8px"><div class="field"><label>${t("partner.name")}</label><input data-pname="${i}" value="${esc(p.n)}" maxlength="30"></div><div class="field"><label>${t("partner.share")}</label><input data-pshare="${i}" type="number" min="0" step=".1" value="${p.p}" inputmode="decimal"></div></div>`).join("");
+}
+function renderReports(c){
+ $("reportSummary").innerHTML=`<div class="grid2"><div class="stat"><small>${t("reports.buys")}</small><b>${state.trades.filter(x=>x.type==="buy").length}</b></div><div class="stat"><small>${t("reports.sells")}</small><b>${state.trades.filter(x=>x.type==="sell").length}</b></div><div class="stat"><small>${t("reports.buyGrams")}</small><b>${fmt(state.trades.filter(x=>x.type==="buy").reduce((a,x)=>a+x.grams,0),3)} g</b></div><div class="stat"><small>${t("reports.sellGrams")}</small><b>${fmt(state.trades.filter(x=>x.type==="sell").reduce((a,x)=>a+x.grams,0),3)} g</b></div><div class="stat"><small>${t("reports.realized")}</small><b>${money(c.realized)}</b></div><div class="stat"><small>${t("reports.cash")}</small><b>${money(c.cash)}</b></div></div>`;
+}
+
+function renderLivePL(c){
+ const el=$("livePL");
+ if(!state.price||c.grams<=0){el.textContent=t("live.waiting");$("livePLStat").classList.remove("negative");return}
+ const pl=c.unrealized||0;
+ el.textContent=(pl>=0?"▲ +":"▼ ")+fmt(pl,0)+" "+state.currency;
+ $("livePLStat").classList.toggle("negative",pl<0);
+}
+function renderPriceChange(){
+ const el=$("priceChange");
+ if(!state.price||!state.pricePrev){el.textContent=t("chg.same");return}
+ const pct=((state.price-state.pricePrev)/state.pricePrev)*100;
+ const arrow=pct>0?"▲ +":pct<0?"▼ ":"• ";
+ el.textContent=arrow+fmt(Math.abs(pct),2)+"%";
+ $("priceChangeStat").classList.toggle("negative",pct<0);
+}
+
+function renderRules(){
+ const el=$("rulesList");
+ if(!state.rules.length){el.innerHTML=`<div class="empty">${t("rules.empty")}</div>`;return}
+ el.innerHTML=state.rules.map((r,i)=>`<div class="rule"><span class="idx">${i+1}</span><span class="txt">${esc(r)}</span><button class="del" data-ruledel="${i}" aria-label="Delete">✕</button></div>`).join("");
+}
+function addRule(){
+ const inp=$("ruleInput"),v=inp.value.trim();
+ if(!v){$("ruleMsg").textContent=t("toast.ruleEmpty");return}
+ if(state.rules.length>=200){$("ruleMsg").textContent="200";return}
+ state.rules.push(v.slice(0,200));
+ inp.value="";$("ruleMsg").textContent="";
+ save();renderRules();toast(t("toast.ruleAdded"));
+}
+function delRule(i){state.rules.splice(i,1);save();renderRules();toast(t("toast.ruleDeleted"))}
+
+function renderMotiv(){
+ const b=$("motivBanner");
+ if(!state.motiv){b.classList.add("hidden");return}
+ const m=MOTIV[state.motivOpenIdx%MOTIV.length]||MOTIV[0];
+ $("motivText").textContent=lang==="en"?(m.en||m.fa):(m.fa||m.en);
+ b.classList.remove("hidden");
+}
+function applyMotivSetting(){
+ $("motivOn").setAttribute("aria-pressed",state.motiv);
+ $("motivOff").setAttribute("aria-pressed",!state.motiv);
+ renderMotiv();
+}
+function nextMotivOnOpen(){
+ if(state.motiv){state.motivOpenIdx=(state.motivOpenIdx+1)%MOTIV.length;save()}
+}
+
+function render(){
+ const c=calc();
+ $("grams").textContent=fmt(c.grams,3);
+ $("assetValue").textContent=c.asset===null?"-":money(c.asset);
+ $("cash").textContent=money(c.cash);
+ $("realized").textContent=money(c.realized);
+ $("totalProfit").textContent=money(c.totalProfit);
+ $("avg").textContent=c.avgCost?fmt(c.avgCost,2)+" "+state.currency:"-";
+ $("lastPrice").textContent=state.price?money(state.price):"-";
+ $("tradeCount").textContent=state.trades.length;
+ $("netValue").textContent=c.net===null?"-":money(c.net);
+ $("priceBadge").textContent=state.price?(state.priceSource==="online"?t("home.priceOnline"):t("home.priceBadge")):t("home.noPrice");
+ $("connection").textContent=navigator.onLine?t("status.online"):t("status.offline");
+ drawChart("homeChart",c.points);
+ drawChart("analyticsChart",c.points);
+ $("chartHint").textContent=c.points.length?t("chart.hintAfter")+" "+state.currency:t("home.chartHint");
+ $("recentTrades").innerHTML=state.trades.length?state.trades.slice().sort((a,b)=>b.created-a.created).slice(0,5).map(x=>`<div class="split-row"><span><span class="badge ${x.type}">${x.type==="buy"?t("trade.buy"):t("trade.sell")}</span> ${fmt(x.grams,3)} ${t("unit.gram")} · ${esc(x.note||t("recent.noNote"))}</span><b>${fmt(x.price,0)}</b></div>`).join(""):`<div class="empty">${t("home.noTrades")}</div>`;
+ $("aRealized").textContent=money(c.realized);
+ $("aUnrealized").textContent=c.unrealized===null?t("chart.noPrice"):money(c.unrealized);
+ renderLivePL(c);renderPriceChange();
+ renderHistory();renderPartners(c);renderReports(c);
+ renderPriceInfo();renderTargets();renderRules();renderMotiv();renderRates();
+ document.querySelectorAll(".karat-btn").forEach(b=>b.setAttribute("aria-pressed",Number(b.dataset.karat)===state.karat));
+ const ki=$("karatInfo");
+ if(ki)ki.textContent=t("karat.info").replace("{k}",state.karat).replace("{g}",fmt(c.grams,3));
+}
+
+function renderPriceInfo(){
+ $("priceInfo").textContent=state.price?t("price.info")+" "+money(state.price)+" | "+t("price.source")+" "+(state.priceSource==="online"?t("price.sourceOnline"):t("price.sourceManual"))+" | "+t("price.time")+" "+(state.priceAt||t("price.unknown")):t("price.noPrice");
+}
+function renderTargets(){
+ const p=num($("alertCurrent").value)||state.price,s=state.tSell,b=state.tBuy,m=[];
+ if(!p){$("targetStatus").textContent=t("targets.noPrice");return}
+ if(s)m.push(p>=s?t("targets.sellReached"):t("targets.sellDistance")+" "+fmt(s-p,2));
+ if(b)m.push(p<=b?t("targets.buyReached"):t("targets.buyDistance")+" "+fmt(p-b,2));
+ $("targetStatus").textContent=m.join(" | ")||t("targets.none");
+}
+
+function sim(){const g=num($("simGrams").value),a=num($("simSell").value),b=num($("simBuy").value),f=Math.max(0,num($("simSpread").value));if(!(g>0&&a>0&&b>0)){$("simResult").textContent=t("sim.complete");return}const received=g*a*(1-f/200),back=received/(b*(1+f/200)),diff=back-g;$("simResult").textContent=t("sim.result")+" "+fmt(back,3)+" "+t("unit.gram")+" | "+t("sim.diff")+" "+(diff>=0?"+":"")+fmt(diff,3)+" "+t("unit.gram");}
+function calcGold(){const w=num($("calcWeight").value),k=num($("calcKarat").value),p=num($("calcPurePrice").value),fee=num($("calcFee").value);if(!(w>0&&k>0&&p>0)){$("calcResult").textContent=t("calc.complete");return}const pure=w*k/24,val=pure*p*(1+fee/100);$("calcResult").textContent=t("calc.pure")+" "+fmt(pure,4)+" "+t("unit.gram")+" | "+t("calc.value")+" "+money(val);}
+
+async function fetchPrice(){
+ if(!navigator.onLine){toast(t("toast.noInternet"));return}
+ const btns=[$("fetchPrice"),$("fetchPrice2")];btns.forEach(b=>b.disabled=true);
+ $("priceInfo").textContent=t("price.fetching");
+ try{
+  const goldRes=await fetch("https://api.gold-api.com/price/XAU",{cache:"no-store"});
+  if(!goldRes.ok)throw Error(t("err.gold"));
+  const gd=await goldRes.json();
+  const oz=num(gd.price||gd.ask||gd.close);
+  if(!(oz>0))throw Error(t("err.goldResp"));
+  const cur=state.currency;let rate=1;
+  if(cur!=="USD"){
+   const fxRes=await fetch("https://open.er-api.com/v6/latest/USD",{cache:"no-store"});
+   if(!fxRes.ok)throw Error(t("err.fx"));
+   const fx=await fxRes.json();
+   rate=num(fx.rates?.[cur]);
+   if(!(rate>0))throw Error(t("err.rate")+" "+cur);
+  }
+  const price=oz/31.1034768*(state.karat/24)*rate*(1+state.adjustment/100);
+  if(state.price)state.pricePrev=state.price;
+  state.price=price;state.priceAt=new Date().toLocaleString();state.priceSource="online";
+  save();$("manualPrice").value="";$("alertCurrent").value=price;
+  render();checkAlerts();toast(t("toast.priceOnline"));
+ }catch(e){
+  $("priceInfo").textContent=t("price.failDetail")+" "+(e.message||"?");
+  toast(t("toast.priceFail"));
+ }finally{btns.forEach(b=>b.disabled=false)}
+}
+function checkAlerts(){
+ if(!state.price||!("Notification"in window)||Notification.permission!=="granted")return;
+ let msg="";
+ if(state.tSell&&state.price>=state.tSell&&!state.alerts.sellNotified){msg=t("targets.sellReached");state.alerts.sellNotified=true}
+ if(state.tBuy&&state.price<=state.tBuy&&!state.alerts.buyNotified){msg=t("targets.buyReached");state.alerts.buyNotified=true}
+ if(msg){try{new Notification("Gold Ledger",{body:msg})}catch(e){}save()}
+}
+
+function exportCSV(){
+ const rows=[[t("csv.type"),t("csv.grams"),t("csv.price"),t("csv.total"),t("csv.date"),t("csv.note")],...state.trades.map(x=>[x.type==="buy"?t("trade.buy"):t("trade.sell"),x.grams,x.price,x.grams*x.price,x.date,x.note])];
+ const csv="\ufeff"+rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
+ download(new Blob([csv],{type:"text/csv;charset=utf-8"}),"gold-ledger-trades.csv");
+}
+function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+function backup(){return JSON.stringify(state,null,2)}
+function syncSettingsUI(){$("initialGrams").value=state.init;$("initialCost").value=state.initialCost;$("currency").value=state.currency;$("karat").value=String(state.karat);$("adjustment").value=state.adjustment;$("targetSell").value=state.tSell||"";$("targetBuy").value=state.tBuy||"";$("alertCurrent").value=state.price||"";$("manualPrice").value="";}
+function restore(){try{const d=JSON.parse($("backupText").value);const m=migrate(d);if(!m)throw Error();if(!confirm(t("confirm.restore")))return;state=m;lang=state.lang||"fa";save();syncSettingsUI();applyTheme();applyMotivSetting();applyI18n();$("backupMsg").textContent=t("toast.restored");toast(t("toast.restored"))}catch(e){$("backupMsg").textContent=t("toast.invalidBackup")}}
+
+function initUI(){
+ $("nav").addEventListener("click",e=>{const b=e.target.closest("button[data-page]");if(b)nav(b.dataset.page)});
+ $("menuBtn").onclick=()=>openSide();
+ $("closeSide").onclick=()=>closeSide();
+ $("backdrop").onclick=()=>closeSide();
+
+ const sb=$("sidebar");
+ let startY=0;
+ sb.addEventListener("touchstart",e=>{startY=e.touches[0].clientY},{passive:true});
+ sb.addEventListener("touchmove",e=>{
+  const dy=e.touches[0].clientY-startY;
+  const atTop=sb.scrollTop<=0&&dy>0;
+  const atBottom=sb.scrollTop+sb.clientHeight>=sb.scrollHeight-1&&dy<0;
+  if(atTop||atBottom)e.preventDefault();
+ },{passive:false});
+ sb.addEventListener("wheel",e=>{
+  const atTop=sb.scrollTop<=0&&e.deltaY<0;
+  const atBottom=sb.scrollTop+sb.clientHeight>=sb.scrollHeight-1&&e.deltaY>0;
+  if(atTop||atBottom)e.preventDefault();
+ },{passive:false});
+
+ document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"&&isMobile()&&$("sidebar").classList.contains("open"))closeSide();
+ });
+
+ window.addEventListener("resize",ensureOpenState);
+
+ $("buyTab").onclick=$("buyTab2").onclick=()=>setType("buy");
+ $("sellTab").onclick=$("sellTab2").onclick=()=>setType("sell");
+ $("saveTrade").onclick=()=>addTrade("trade");
+ $("saveTrade2").onclick=()=>addTrade("trade2");
+
+ $("todayBtn").onclick=()=>{const d=new Date().toLocaleDateString("en-CA");$("tradeNote").value=$("tradeNote").value.trim()||("— "+d);toast(t("toast.todaySet"))};
+ $("usePriceBtn").onclick=()=>{if(!state.price){toast(t("toast.noPriceYet"));return}$("tradePrice").value=state.price;toast(t("toast.priceUsed"))};
+
+ $("historySearch").oninput=renderHistory;
+ $("historyType").onchange=renderHistory;
+ $("historyRows").onclick=e=>{const b=e.target.closest("[data-delete]");if(!b)return;if(confirm(t("confirm.delete"))){state.trades=state.trades.filter(x=>x.id!==b.dataset.delete);save();render();toast(t("toast.deleted"))}};
+
+ $("partnerEditor").addEventListener("input",e=>{
+  const i=Number(e.target.dataset.pname??e.target.dataset.pshare);
+  if(!Number.isInteger(i)||!state.partners[i])return;
+  if(e.target.dataset.pname!==undefined)state.partners[i].n=e.target.value.slice(0,30);
+  else state.partners[i].p=Math.max(0,num(e.target.value));
+  renderPartners(calc(),false);
+ });
+ $("addPartner").onclick=()=>{if(state.partners.length>=20)return toast(t("toast.maxPartners"));state.partners.push({id:"p"+Date.now(),n:t("partner.new"),p:0});renderPartners(calc())};
+ $("savePartners").onclick=()=>{const total=state.partners.reduce((a,p)=>a+p.p,0);if(Math.abs(total-100)>.01){$("partnerMsg").textContent=t("toast.partners100");return}save();$("partnerMsg").textContent=t("toast.partners");toast(t("toast.partners"))};
+
+ $("addRule").onclick=addRule;
+ $("ruleInput").addEventListener("keydown",e=>{if(e.key==="Enter")addRule()});
+ $("rulesList").onclick=e=>{const b=e.target.closest("[data-ruledel]");if(!b)return;const i=Number(b.dataset.ruledel);if(Number.isInteger(i))delRule(i)};
+ $("clearRules").onclick=()=>{if(!state.rules.length)return;if(confirm(t("confirm.clearRules"))){state.rules=[];save();renderRules();toast(t("toast.rulesCleared"))}};
+
+ ["simGrams","simSell","simBuy","simSpread"].forEach(id=>$(id).oninput=sim);
+ ["calcWeight","calcKarat","calcPurePrice","calcFee"].forEach(id=>{$(id).oninput=calcGold;$(id).onchange=calcGold});
+
+ $("currency").onchange=()=>{const old=state.currency;state.currency=$("currency").value;if(old!==state.currency)toast(t("toast.currencyChanged"));save();render()};
+ $("karat").onchange=()=>{state.karat=num($("karat").value);save();render()};
+ $("adjustment").onchange=()=>{state.adjustment=num($("adjustment").value);save()};
+ $("fetchPrice").onclick=$("fetchPrice2").onclick=fetchPrice;
+
+ $("saveManualPrice").onclick=()=>{const p=num($("manualPrice").value);if(!(p>0))return toast(t("toast.invalidPrice"));if(state.price)state.pricePrev=state.price;state.price=p;state.priceAt=new Date().toLocaleString();state.priceSource="manual";$("alertCurrent").value=p;save();render();checkAlerts();toast(t("toast.priceManual"))};
+ $("saveTargets").onclick=()=>{state.tSell=num($("targetSell").value)||null;state.tBuy=num($("targetBuy").value)||null;state.alerts={sellNotified:false,buyNotified:false};save();renderTargets();toast(t("toast.targets"))};
+ $("enableNotify").onclick=async()=>{if(!("Notification"in window))return toast(t("toast.notifyNoSupport"));try{const p=await Notification.requestPermission();toast(p==="granted"?t("toast.notifyOn"):t("toast.notifyOff"))}catch(e){toast(t("toast.notifyFail"))}};
+
+ $("makeBackup").onclick=()=>$("backupText").value=backup();
+ $("copyBackup").onclick=async()=>{if(!$("backupText").value)$("backupText").value=backup();try{await navigator.clipboard.writeText($("backupText").value);$("backupMsg").textContent=t("toast.copied")}catch(e){$("backupText").select();$("backupMsg").textContent=t("toast.selectCopy")}};
+ $("downloadBackup").onclick=()=>download(new Blob([backup()],{type:"application/json"}),"gold-ledger-backup.json");
+ $("restoreBackup").onclick=restore;
+ $("exportCsv").onclick=exportCSV;
+ $("printReport").onclick=()=>window.print();
+
+ $("saveSettings").onclick=()=>{const g=num($("initialGrams").value),cost=num($("initialCost").value);if(g<0||cost<0)return;$("settingsMsg").textContent="";state.init=g;state.initialCost=cost;save();render();$("settingsMsg").textContent=t("toast.settings")};
+ $("resetApp").onclick=()=>{if(confirm(t("confirm.reset"))){state=defaults();lang=state.lang;save();syncSettingsUI();applyTheme();applyMotivSetting();applyI18n();$("settingsMsg").textContent=t("toast.reset")}};
+
+ document.querySelectorAll(".lang-btn").forEach(b=>b.onclick=()=>setLang(b.dataset.lang));
+ document.querySelectorAll(".theme-sw").forEach(b=>b.onclick=()=>{
+   state.theme=b.dataset.theme;save();applyTheme();toast(t("toast.themeChanged"));
+ });
+ document.querySelectorAll(".karat-btn").forEach(b=>b.onclick=()=>{
+   state.karat=Number(b.dataset.karat);save();$("karat").value=String(state.karat);render();toast(t("toast.karatChanged"));
+ });
+
+ $("motivOn").onclick=()=>{state.motiv=true;save();applyMotivSetting();toast(t("toast.motivOn"))};
+ $("motivOff").onclick=()=>{state.motiv=false;save();applyMotivSetting();toast(t("toast.motivOff"))};
+
+ window.addEventListener("online",()=>{$("connection").textContent=t("status.online")});
+ window.addEventListener("offline",()=>{$("connection").textContent=t("status.offline")});
+}
+
+load();
+lang=state.lang||"fa";
+nextMotivOnOpen();
+initUI();
+syncSettingsUI();
+applyTheme();
+applyMotivSetting();
+applyI18n();
+ensureOpenState();
+sim();calcGold();
+
+if("serviceWorker"in navigator){
+ window.addEventListener("load",async()=>{
+  try{
+   const reg=await navigator.serviceWorker.register("./service-worker.js");
+   reg.addEventListener("updatefound",()=>{const nw=reg.installing;if(!nw)return;nw.addEventListener("statechange",()=>{if(nw.state==="installed"&&navigator.serviceWorker.controller)toast(t("toast.swUpdate"))})});
+  }catch(e){}
+ });
+}
+})();
+</script>
+</body>
+</html>
